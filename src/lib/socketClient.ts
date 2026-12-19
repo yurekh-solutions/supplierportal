@@ -25,7 +25,7 @@ const SOCKET_URL = (() => {
   const host = window.location.hostname;
   if (host === 'localhost' || host === '127.0.0.1') return 'http://localhost:5000';
   if (host.includes('vercel.app') || host === 'ritzyard.com' || host === 'www.ritzyard.com') {
-    return 'https://backendmatrix-9q18.onrender.com';
+    return 'https://backendmatrix-ritzyard.onrender.com';
   }
   return import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 })();
