@@ -381,18 +381,31 @@ const LandingPage = () => {
         title="RitzYard Supplier Portal - Grow Your Construction Materials Business | Free Registration"
         description="Join India's #1 B2B marketplace for construction materials. Connect with 10,000+ verified buyers, get AI-powered business tools, and grow your revenue. Free supplier registration."
         keywords="supplier registration India, construction material supplier, B2B marketplace, building materials wholesale, steel suppliers, cement distributors, verified buyers, supplier portal"
-        canonicalUrl="https://ritzyardseller.com"
+        canonicalUrl="https://ritzyardseller.com/"
         structuredData={{
           "@context": "https://schema.org",
-          "@type": "WebSite",
-          "name": "RitzYard Supplier Portal",
-          "url": "https://ritzyardseller.com",
-          "description": "India's leading B2B marketplace connecting construction material suppliers with verified buyers.",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://ritzyardseller.com/products?search={search_term_string}",
-            "query-input": "required name=search_term_string"
-          }
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": "https://ritzyardseller.com/#website",
+              "name": "ritzyard Supplier Portal",
+              "url": "https://ritzyardseller.com",
+              "inLanguage": "en-IN",
+              "publisher": { "@id": "https://ritzyardseller.com/#organization" }
+            },
+            {
+              "@type": "FAQPage",
+              "@id": "https://ritzyardseller.com/#faq",
+              "mainEntity": faqs.map((faq) => ({
+                "@type": "Question",
+                "name": faq.question,
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": faq.answer
+                }
+              }))
+            }
+          ]
         }}
       />
     <div className="min-h-screen bg-gradient-subtle overflow-x-hidden">

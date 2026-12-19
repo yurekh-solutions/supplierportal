@@ -3,6 +3,7 @@ import { ArrowLeft, Shield, Lock, Eye, FileText, UserCheck, Database } from 'luc
 import ritzyardLogo from "@/assets/RITZYARD3.svg";
 import { Button } from '@/pages/components/ui/button';
 import { Card } from '@/pages/components/ui/card';
+import SEOHead from '@/components/SEOHead';
 
 const PrivacyPolicy = () => {
   const navigate = useNavigate();
@@ -78,6 +79,11 @@ const PrivacyPolicy = () => {
 
   return (
     <div className="min-h-screen bg-gradient-subtle">
+      <SEOHead
+        title="Privacy Policy | ritzyard Supplier Portal"
+        description="Read how ritzyard collects, uses, stores and protects personal and business information of suppliers using the ritzyard Supplier Portal."
+        canonicalUrl="https://ritzyardseller.com/privacy-policy"
+      />
       {/* Header */}
       <header className="sticky top-0 z-50 glass-card border-b border-white/20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">

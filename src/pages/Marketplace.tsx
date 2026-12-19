@@ -17,6 +17,7 @@ import LanguageSwitcher from './components/LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 import { getFixedImageUrl, handleImageErrorWithFallback, handleImageErrorWithRetry } from '@/lib/imageUtils';
 import { wakeUpServer } from '@/lib/apiUtils';
+import SEOHead from '@/components/SEOHead';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://backendmatrix-ritzyard.onrender.com/api';
 
@@ -238,6 +239,12 @@ const Marketplace = () => {
 
   return (
     <div className="min-h-screen bg-[#f3f0ec]">
+      <SEOHead
+        title="Construction Materials Marketplace | ritzyard Supplier Portal"
+        description="Browse construction materials listed by verified suppliers across India - TMT steel, cement, bricks, sand, aggregates, electrical and plumbing materials at competitive B2B prices."
+        keywords="construction materials marketplace, TMT steel suppliers, cement wholesale, building materials B2B India"
+        canonicalUrl="https://ritzyardseller.com/marketplace"
+      />
       {/* Header */}
       <div className="glass-card border-b-2 border-white/20 backdrop-blur-2xl sticky top-0 z-50 shadow-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">

@@ -3,6 +3,7 @@ import { ArrowLeft, FileText, CheckCircle, AlertCircle, Scale, UserX, RefreshCw 
 import ritzyardLogo from "@/assets/RITZYARD3.svg";
 import { Button } from '@/pages/components/ui/button';
 import { Card } from '@/pages/components/ui/card';
+import SEOHead from '@/components/SEOHead';
 
 const TermsOfService = () => {
   const navigate = useNavigate();
@@ -78,6 +79,11 @@ const TermsOfService = () => {
 
   return (
     <div className="min-h-screen bg-gradient-subtle">
+      <SEOHead
+        title="Terms of Service | ritzyard Supplier Portal"
+        description="Terms and conditions governing the use of the ritzyard Supplier Portal, including supplier obligations, listings, orders, payments and platform policies."
+        canonicalUrl="https://ritzyardseller.com/terms-of-service"
+      />
       {/* Header */}
       <header className="sticky top-0 z-50 glass-card border-b border-white/20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">

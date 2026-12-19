@@ -6,42 +6,55 @@ interface SEOHeadProps {
   keywords?: string;
   canonicalUrl?: string;
   ogImage?: string;
+  ogType?: "website" | "article";
+  noindex?: boolean;
   structuredData?: object;
 }
+
+const SITE_URL = "https://ritzyardseller.com";
+const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+
+/** Find a meta tag or create it in <head>. */
+const ensureMeta = (attr: "name" | "property", key: string): HTMLMetaElement => {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  return el;
+};
 
 const SEOHead: React.FC<SEOHeadProps> = ({
   title = "ritzyard Supplier Portal - Join India's Leading AI Procurement Platform",
   description = "Connect with verified buyers across India. AI-powered supplier platform with quick onboarding, real-time analytics, and secure payments.",
   keywords = "ritzyard supplier portal, supplier registration India, construction material suppliers, B2B procurement platform, verified buyers, supplier onboarding",
   canonicalUrl,
-  ogImage = "https://ritzyardseller.com/og-image.png",
+  ogImage = DEFAULT_OG_IMAGE,
+  ogType = "website",
+  noindex = false,
   structuredData,
 }) => {
+  const structuredDataJson = structuredData ? JSON.stringify(structuredData) : "";
+
   useEffect(() => {
-    // Set document title
+    // Title
     document.title = title;
 
-    // Set meta description
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute("content", description);
-    }
+    // Core meta tags
+    ensureMeta("name", "title").setAttribute("content", title);
+    ensureMeta("name", "description").setAttribute("content", description);
+    ensureMeta("name", "keywords").setAttribute("content", keywords);
+    ensureMeta("name", "robots").setAttribute(
+      "content",
+      noindex
+        ? "noindex, nofollow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    );
 
-    // Set meta title
-    let metaTitle = document.querySelector('meta[name="title"]');
-    if (metaTitle) {
-      metaTitle.setAttribute("content", title);
-    }
-
-    // Set meta keywords
-    let metaKeywords = document.querySelector('meta[name="keywords"]');
-    if (metaKeywords) {
-      metaKeywords.setAttribute("content", keywords);
-    }
-
-    // Set canonical URL
+    // Canonical URL
     if (canonicalUrl) {
-      let canonical = document.querySelector('link[rel="canonical"]');
+      let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
       if (!canonical) {
         canonical = document.createElement("link");
         canonical.setAttribute("rel", "canonical");
@@ -50,55 +63,42 @@ const SEOHead: React.FC<SEOHeadProps> = ({
       canonical.setAttribute("href", canonicalUrl);
     }
 
-    // Set Open Graph tags
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.setAttribute("content", title);
-    }
+    // Open Graph
+    ensureMeta("property", "og:title").setAttribute("content", title);
+    ensureMeta("property", "og:description").setAttribute("content", description);
+    ensureMeta("property", "og:type").setAttribute("content", ogType);
+    if (ogImage) ensureMeta("property", "og:image").setAttribute("content", ogImage);
+    if (canonicalUrl) ensureMeta("property", "og:url").setAttribute("content", canonicalUrl);
 
-    const ogDescription = document.querySelector('meta[property="og:description"]');
-    if (ogDescription) {
-      ogDescription.setAttribute("content", description);
-    }
+    // Twitter
+    ensureMeta("name", "twitter:card").setAttribute("content", "summary_large_image");
+    ensureMeta("name", "twitter:title").setAttribute("content", title);
+    ensureMeta("name", "twitter:description").setAttribute("content", description);
+    if (ogImage) ensureMeta("name", "twitter:image").setAttribute("content", ogImage);
+    if (canonicalUrl) ensureMeta("name", "twitter:url").setAttribute("content", canonicalUrl);
 
-    const ogImageMeta = document.querySelector('meta[property="og:image"]');
-    if (ogImageMeta && ogImage) {
-      ogImageMeta.setAttribute("content", ogImage);
-    }
-
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl && canonicalUrl) {
-      ogUrl.setAttribute("content", canonicalUrl);
-    }
-
-    // Set Twitter tags
-    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
-    if (twitterTitle) {
-      twitterTitle.setAttribute("content", title);
-    }
-
-    const twitterDescription = document.querySelector('meta[name="twitter:description"]');
-    if (twitterDescription) {
-      twitterDescription.setAttribute("content", description);
-    }
-
-    const twitterImage = document.querySelector('meta[name="twitter:image"]');
-    if (twitterImage && ogImage) {
-      twitterImage.setAttribute("content", ogImage);
-    }
-
-    // Add structured data if provided
-    if (structuredData) {
-      let script = document.querySelector('script[type="application/ld+json"][data-seo="page"]');
-      if (!script) {
-        script = document.createElement("script");
+    // Page-level structured data
+    const existing = document.head.querySelector('script[type="application/ld+json"][data-seo="page"]');
+    if (structuredDataJson) {
+      const script = existing || document.createElement("script");
+      if (!existing) {
         script.setAttribute("type", "application/ld+json");
         script.setAttribute("data-seo", "page");
         document.head.appendChild(script);
       }
-      script.textContent = JSON.stringify(structuredData);
+      script.textContent = structuredDataJson;
+    } else if (existing) {
+      // Drop stale schema when navigating to a page without one
+      existing.remove();
     }
-  }, [title, description, keywords, canonicalUrl, ogImage, structuredData]);
+  }, [title, description, keywords, canonicalUrl, ogImage, ogType, noindex, structuredDataJson]);
+
+  // Cleanup page schema on unmount
+  useEffect(() => {
+    return () => {
+      document.head.querySelector('script[type="application/ld+json"][data-seo="page"]')?.remove();
+    };
+  }, []);
 
   return null;
 };

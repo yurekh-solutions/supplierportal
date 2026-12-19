@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/pages/components/ui/select';
+import SEOHead from '@/components/SEOHead';
 
 // Get API URL - use production URL from env or Render backend
 const getApiUrl = () => {
@@ -363,6 +364,12 @@ const SupplierOnboarding = () => {
 
   return (
     <div className="min-h-screen bg-[#f3f0ec] flex items-center justify-center p-4 relative overflow-hidden">
+      <SEOHead
+        title="Become a Supplier - Free Registration | ritzyard Supplier Portal"
+        description="Register your construction material business on ritzyard for free. Complete a simple 3-step onboarding, get verified in 24-48 hours and connect with verified buyers across India."
+        keywords="become a supplier, supplier registration India, sell construction materials online, B2B supplier onboarding, GST verified supplier"
+        canonicalUrl="https://ritzyardseller.com/onboarding"
+      />
       {/* Animated Background - Match Login Page */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/10"></div>

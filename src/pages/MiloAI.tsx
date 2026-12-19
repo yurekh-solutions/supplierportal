@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "./components/ui/button";
 import { Mic, MicOff, Send, Volume2, VolumeX, Sparkles } from "lucide-react";
 import { Badge } from "./components/ui/badge";
+import SEOHead from "@/components/SEOHead";
 
 interface Message {
   role: "user" | "milo";
@@ -647,6 +648,12 @@ const MiloAI = () => {
 
   return (
     <div className="min-h-screen bg-gradient-subtle relative overflow-x-hidden">
+      <SEOHead
+        title="Milo AI Assistant | ritzyard Supplier Portal"
+        description="Meet Milo - the AI assistant built for construction material suppliers. Get instant market insights, pricing guidance, demand forecasting and business growth recommendations."
+        keywords="Milo AI, AI procurement assistant, supplier AI tools, construction market insights India"
+        canonicalUrl="https://ritzyardseller.com/milo"
+      />
       {/* Animated Background Elements */}
       <div className="fixed inset-0 -z-10">
         <div className="absolute top-10 left-5 md:top-20 md:left-10 w-64 h-64 md:w-96 md:h-96 bg-gradient-to-br from-primary/20 to-primary-glow/10 rounded-full blur-3xl opacity-50 animate-float"></div>
