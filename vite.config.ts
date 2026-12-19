@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 5174,
@@ -22,4 +22,9 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-});
+  // Strip console.* and debugger from production bundles so nothing leaks to the browser console
+  esbuild: mode === "production" ? { drop: ["console", "debugger"] } : undefined,
+  build: {
+    sourcemap: false,
+  },
+}));
