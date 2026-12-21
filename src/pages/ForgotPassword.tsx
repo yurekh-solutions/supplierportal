@@ -5,7 +5,7 @@ import { Button } from '@/pages/components/ui/button';
 import { Input } from '@/pages/components/ui/input';
 import { Label } from '@/pages/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { wakeUpServer, fetchWithTimeout } from '@/lib/apiUtils';
+import { waitForApiReady, fetchWithTimeout } from '@/lib/apiUtils';
 
 // Get API URL
 const getApiUrl = () => {
@@ -35,7 +35,9 @@ const ForgotPassword = () => {
     setLoading(true);
 
     try {
-      await wakeUpServer();
+      if (!(await waitForApiReady(API_URL))) {
+        throw new Error('The service is temporarily unavailable. Please try again shortly.');
+      }
       const response = await fetchWithTimeout(`${API_URL}/auth/supplier/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -56,7 +58,9 @@ const ForgotPassword = () => {
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Failed to send reset email',
+        description: error?.message && error.message !== 'Failed to fetch'
+          ? error.message
+          : 'Could not reach the server. Please try again shortly.',
         variant: 'destructive',
       });
     } finally {

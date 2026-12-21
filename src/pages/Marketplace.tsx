@@ -16,7 +16,7 @@ import {
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
 import { getFixedImageUrl, handleImageErrorWithFallback, handleImageErrorWithRetry } from '@/lib/imageUtils';
-import { wakeUpServer } from '@/lib/apiUtils';
+import { waitForApiReady } from '@/lib/apiUtils';
 import SEOHead from '@/components/SEOHead';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://backendmatrix-ritzyard.onrender.com/api';
@@ -82,9 +82,9 @@ const Marketplace = () => {
   const [quoteError, setQuoteError] = useState('');
 
   useEffect(() => {
-    // Wake up Render backend (sleeps after 15 min) before loading marketplace data
+    // Wait for Render backend to finish waking (sleeps after 15 min) before loading marketplace data
     const init = async () => {
-      await wakeUpServer();
+      await waitForApiReady(API_URL);
       fetchProducts();
       fetchSuppliers();
       fetchCategories();

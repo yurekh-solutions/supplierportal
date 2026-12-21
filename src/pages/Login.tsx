@@ -7,7 +7,7 @@ import { Input } from '@/pages/components/ui/input';
 import { Label } from '@/pages/components/ui/label';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { useToast } from '@/hooks/use-toast';
-import { wakeUpServer, fetchWithTimeout } from '@/lib/apiUtils';
+import { waitForApiReady, fetchWithTimeout } from '@/lib/apiUtils';
 import SEOHead from '@/components/SEOHead';
 
 // Get API URL - use production URL from env or Render backend
@@ -43,9 +43,10 @@ const SupplierLogin = () => {
     setLoading(true);
 
     try {
-      // Wake up the Render free tier server before login (sleeps after 15 min)
-      console.log('🔐 Supplier Login - Waking up backend server first...');
-      await wakeUpServer();
+      // Wait for the Render free tier server to finish waking (sleeps after 15 min)
+      if (!(await waitForApiReady(API_URL))) {
+        throw new Error('The service is temporarily unavailable. Please try again shortly.');
+      }
 
       const response = await fetchWithTimeout(`${API_URL}/auth/supplier/login`, {
         method: 'POST',
@@ -71,12 +72,14 @@ const SupplierLogin = () => {
           description: 'Please set up your password to continue',
         });
       } else {
-        throw new Error(data.message);
+        throw new Error(data.message || 'Invalid credentials');
       }
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.message || 'Invalid credentials',
+        description: error?.message && error.message !== 'Failed to fetch'
+          ? error.message
+          : 'Could not reach the server. Please try again shortly.',
         variant: 'destructive',
       });
     } finally {
@@ -108,6 +111,9 @@ const SupplierLogin = () => {
     setLoading(true);
 
     try {
+      if (!(await waitForApiReady(API_URL))) {
+        throw new Error('The service is temporarily unavailable. Please try again shortly.');
+      }
       const response = await fetchWithTimeout(`${API_URL}/auth/supplier/setup-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
