@@ -973,7 +973,8 @@ Does this look good? Reply YES to save or NO to edit.`);
       const input = inputText.toLowerCase();
       let response = '';
 
-      if (input.includes('stock') || input.includes('overview') || input.includes('inventory')) {
+      const asksForAlerts = /alert|low stock|reorder/.test(input);
+      if (!asksForAlerts && (input.includes('stock') || input.includes('overview') || input.includes('inventory'))) {
         // Use real products state for live snapshot
         const totalProducts = products.length;
         const active = products.filter(p => p.status === 'active').length;
@@ -992,27 +993,30 @@ Does this look good? Reply YES to save or NO to edit.`);
             });
             const invData = await invRes.json();
             if (invData.success && invData.data && invData.data.length > 0) {
-              const totalQty = invData.data.reduce((sum: number, item: any) => sum + (item.quantity || 0), 0);
-              const lowStock = invData.data.filter((item: any) => (item.quantity || 0) <= (item.reorderPoint || 10)).length;
-              inventoryDetails = `\n\n📊 Stock Quantities:\n• Total Units in Stock: ${totalQty}\n• Items with Low Stock: ${lowStock}`;
+              const lowStock = invData.data.filter((item: any) => item.alerts?.lowStockAlert).length;
+              const outOfStock = invData.data.filter((item: any) => item.alerts?.outOfStockAlert).length;
+              inventoryDetails = `\n\n📊 Stock Records:\n• Tracked SKUs: ${invData.data.length}\n• Low Stock: ${lowStock}\n• Out of Stock: ${outOfStock}\nSee Smart Inventory for balances by SKU and unit.`;
+            } else if (invData.success) {
+              inventoryDetails = '\n\nNo stock records yet. Record opening counts in Smart Inventory.';
             }
           } catch { /* use product data only */ }
 
           response = `📦 Your Inventory Overview\n\n✅ Active Products: ${active}\n⏳ Pending Review: ${pending}${rejected > 0 ? `\n❌ Rejected: ${rejected}` : ''}\n📋 Total Listed: ${totalProducts}\n\n🗂️ Categories (${uniqueCategories.length}): ${uniqueCategories.join(', ')}${inventoryDetails}`;
         }
 
-      } else if (input.includes('alert') || input.includes('low') || input.includes('reorder')) {
+      } else if (asksForAlerts) {
         // Fetch real low-stock alerts
         const alertsRes = await fetch(`${API_URL}/inventory/alerts`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const alertsData = await alertsRes.json();
 
-        if (alertsData.success && alertsData.data && alertsData.data.length > 0) {
-          response = `⚠️ Low Stock Alerts (${alertsData.data.length} items)\n\n`;
-          alertsData.data.slice(0, 6).forEach((item: any, idx: number) => {
-            const urgency = (item.quantity || 0) <= 2 ? '🔴 URGENT' : (item.quantity || 0) <= 5 ? '🟡 Low' : '🟢 Watch';
-            response += `${idx + 1}. ${item.productName || item.name || 'Item'}\n   Qty: ${item.quantity || 0} units — ${urgency}\n\n`;
+        const alertedItems = alertsData.success && alertsData.data ? [...alertsData.data.outOfStock, ...alertsData.data.lowStock] : [];
+        if (alertedItems.length > 0) {
+          response = `⚠️ Stock Alerts (${alertedItems.length} items)\n\n`;
+          alertedItems.slice(0, 6).forEach((item: any, idx: number) => {
+            const urgency = item.alerts?.outOfStockAlert ? '🔴 Out of stock' : '🟡 Low stock';
+            response += `${idx + 1}. ${item.productId?.name || item.sku}\n   Available: ${item.stock.availableQuantity} ${item.stock.unit} — ${urgency}\n\n`;
           });
           response += '💡 Reorder soon to avoid stockouts!';
         } else {
@@ -1038,10 +1042,10 @@ Does this look good? Reply YES to save or NO to edit.`);
 
         if (analyticsData.success && analyticsData.data) {
           const d = analyticsData.data;
-          response = `🔮 Demand Forecast & Analytics\n\n📈 Total Items Tracked: ${d.totalItems || products.length}\n💰 Total Inventory Value: ₹${(d.totalValue || 0).toLocaleString()}\n⚠️ Low Stock Items: ${d.lowStockCount || 0}\n📦 Out of Stock: ${d.outOfStockCount || 0}\n\n📊 Your Active Products: ${products.filter(p => p.status === 'active').length}\n🗂️ Categories: ${[...new Set(products.map(p => p.category))].length}\n\n💡 Focus on restocking low-stock items to meet demand!`;
+          response = `🔮 Demand Forecast & Analytics\n\n📈 Total Items Tracked: ${d.totalProducts}\n💰 Total Inventory Value: ₹${d.totalStockValue.toLocaleString()}\n⚠️ Low Stock Items: ${d.lowStockItems}\n📦 Out of Stock: ${d.outOfStockItems}\n\n📊 Your Active Products: ${products.filter(p => p.status === 'active').length}\n🗂️ Categories: ${[...new Set(products.map(p => p.category))].length}\n\n💡 Focus on restocking low-stock items to meet demand!`;
         } else {
           const activeCount = products.filter(p => p.status === 'active').length;
-          response = `🔮 Demand Forecast (Based on Your Listings)\n\n📦 Active Products Ready to Sell: ${activeCount}\n⏳ Pending Approval: ${products.filter(p => p.status === 'pending').length}\n\n📈 To improve forecast accuracy:\n• Add stock quantities via the Inventory API\n• Keep products active and updated\n• Monitor inquiry trends\n\n💡 Your ${activeCount} active products are visible to buyers!`;
+          response = `🔮 Demand Forecast (Based on Your Listings)\n\n📦 Active Products Ready to Sell: ${activeCount}\n⏳ Pending Approval: ${products.filter(p => p.status === 'pending').length}\n\n📈 To improve forecast accuracy:\n• Record opening counts in Smart Inventory\n• Keep products active and updated\n• Monitor inquiry trends\n\n💡 Your ${activeCount} active products are visible to buyers!`;
         }
 
       } else {
@@ -2242,13 +2246,18 @@ Does this look good? Reply YES to save or NO to edit.`);
                     </h2>
                     <p className="text-muted-foreground text-base">Manage your product listings and track performance</p>
                   </div>
-                  <Button
-                    onClick={() => navigate('/products/add')}
-                    className="bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-105 text-white font-semibold px-6 py-5 transition-all duration-300 rounded-xl text-lg"
-                  >
-                    <Plus className="w-5 h-5 mr-2" />
-                    Add Product
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" onClick={() => navigate('/automation/smart-inventory')}>
+                      Smart Inventory: Opening Counts and Adjustments
+                    </Button>
+                    <Button
+                      onClick={() => navigate('/products/add')}
+                      className="bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-105 text-white font-semibold px-6 py-5 transition-all duration-300 rounded-xl text-lg"
+                    >
+                      <Plus className="w-5 h-5 mr-2" />
+                      Add Product
+                    </Button>
+                  </div>
                 </div>
                 
                 {/* Search Bar */}
