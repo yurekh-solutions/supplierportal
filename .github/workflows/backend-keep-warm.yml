@@ -1,0 +1,30 @@
+name: Keep Backend Warm (portal schedule)
+
+# Second repository, independent GitHub Actions queue. GitHub throttles
+# scheduled workflows on the free plan, so a ping from another repo makes an
+# idle gap long enough to sleep the free Render instance much less likely.
+on:
+  schedule:
+    - cron: '2,23,44 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: backend-keep-warm
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend health endpoint
+        run: |
+          for attempt in 1 2; do
+            response=$(curl -sS --max-time 100 https://backendmatrix-ritzyard.onrender.com/api/health) || true
+            if printf '%s\n' "$response" | jq -e '.success == true and .ready != false' >/dev/null 2>&1; then
+              echo "Backend is warm (attempt $attempt)"
+              exit 0
+            fi
+            sleep 25
+          done
+          echo "Backend did not report ready"
+          exit 1

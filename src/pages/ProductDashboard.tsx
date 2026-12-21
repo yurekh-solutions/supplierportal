@@ -17,6 +17,7 @@ import ProductDetailModal from '@/components/ProductDetailModal';
 import LogoutModal from '@/components/LogoutModal';
 import { useToast } from '@/hooks/use-toast';
 import { getFixedImageUrl, handleImageErrorWithFallback, handleImageErrorWithRetry } from '@/lib/imageUtils';
+import { ensureApiReady } from '@/lib/apiUtils';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -1275,9 +1276,14 @@ Does this look good? Reply YES to save or NO to edit.`);
       navigate('/login');
       return;
     }
-    fetchCategories();
-    fetchProducts();
-    fetchLiveLeads();
+    // Wait for the Render free tier instance to wake before the first data load
+    const init = async () => {
+      await ensureApiReady(API_URL);
+      fetchCategories();
+      fetchProducts();
+      fetchLiveLeads();
+    };
+    void init();
   }, []);
 
   useEffect(() => {
@@ -1417,7 +1423,11 @@ Does this look good? Reply YES to save or NO to edit.`);
         setProducts(data.data);
       }
     } catch (error) {
-      toast({ title: 'Error', description: 'Failed to fetch products', variant: 'destructive' });
+      toast({
+        title: 'Error',
+        description: 'Could not load your products right now. The server may be waking up, please refresh in a moment.',
+        variant: 'destructive',
+      });
     } finally {
       setLoading(false);
     }
@@ -1428,6 +1438,9 @@ Does this look good? Reply YES to save or NO to edit.`);
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      if (!(await ensureApiReady(API_URL))) {
+        throw new Error('The server is still waking up. Please submit again in a moment.');
+      }
       const formDataToSend = new FormData();
       
       // Basic fields
@@ -1459,7 +1472,7 @@ Does this look good? Reply YES to save or NO to edit.`);
         throw new Error(data.message);
       }
     } catch (error) {
-      toast({ title: 'Error', description: 'Failed to add product', variant: 'destructive' });
+      toast({ title: 'Error', description: 'Could not add the product. Your details are still here, please try again.', variant: 'destructive' });
     }
   };
 

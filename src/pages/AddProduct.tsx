@@ -6,6 +6,7 @@ import { Input } from '@/pages/components/ui/input';
 import { Label } from '@/pages/components/ui/label';
 import { Textarea } from '@/pages/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { ensureApiReady } from '@/lib/apiUtils';
 import { products as predefinedProducts } from '../data';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -91,10 +92,15 @@ const AddProduct = () => {
       navigate('/login');
       return;
     }
-    fetchCategories();
-    fetchSuppliers();
-    fetchUserProducts();
-    fetchAllInquiries();
+    // Wait for the Render free tier instance to wake before loading helper data
+    const init = async () => {
+      await ensureApiReady(API_URL);
+      fetchCategories();
+      fetchSuppliers();
+      fetchUserProducts();
+      fetchAllInquiries();
+    };
+    void init();
   
     // Handle auto-fill from ProductDashboard navigation
     const state = location.state as any;
@@ -307,6 +313,10 @@ const AddProduct = () => {
 
     setLoading(true);
     try {
+      // The instance can fall asleep while the supplier is filling this long form
+      if (!(await ensureApiReady(API_URL))) {
+        throw new Error('The server is still waking up. Please submit again in a moment.');
+      }
       const formDataToSend = new FormData();
       formDataToSend.append('name', productForm.name);
       formDataToSend.append('category', productForm.category);
@@ -362,7 +372,13 @@ const AddProduct = () => {
         throw new Error(data.message || 'Failed to add product');
       }
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      toast({
+        title: 'Error',
+        description: error?.message && error.message !== 'Failed to fetch'
+          ? error.message
+          : 'Could not reach the server. Your product details are still here, please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setLoading(false);
     }
