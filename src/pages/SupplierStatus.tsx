@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, Clock, XCircle, Mail, ArrowLeft, Building2, FileText, LogIn, AlertCircle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { waitForApiReady } from '@/lib/apiUtils';
 
 const getApiUrl = () => {
   if (import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== 'http://localhost:5000/api') {
@@ -33,6 +34,7 @@ const SupplierStatus = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [statusData, setStatusData] = useState<StatusData | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
 
   const email = searchParams.get('email');
 
@@ -58,33 +60,40 @@ const SupplierStatus = () => {
   }, [email]);
 
   const fetchStatus = async () => {
+    if (!email) return;
+    setLoading(true);
+    setCheckError(null);
     try {
       console.log('🔍 Fetching status for:', email);
-      console.log('🔗 API endpoint:', `${API_URL}/supplier/check-status?email=${encodeURIComponent(email!)}`);
-      
-      const response = await fetch(`${API_URL}/supplier/check-status?email=${encodeURIComponent(email!)}`, {
+      console.log('🔗 API endpoint:', `${API_URL}/supplier/check-status?email=${encodeURIComponent(email)}`);
+
+      // Render sleeps after inactivity; wait for a real readiness response so a
+      // failed preflight during wake-up is not mistaken for a missing application.
+      if (!(await waitForApiReady(API_URL))) {
+        throw new Error('Service temporarily unavailable');
+      }
+
+      const response = await fetch(`${API_URL}/supplier/check-status?email=${encodeURIComponent(email)}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(30000),
       });
 
       console.log('📊 Response status:', response.status);
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
       console.log('📦 Response data:', data);
 
-      if (data.success) {
-        console.log('✅ Status data loaded:', data.data);
-        setStatusData(data.data);
-      } else {
-        console.error('❌ API error:', data.message);
-        throw new Error(data.message);
+      if (!response.ok || !data?.success) {
+        console.error('❌ API error:', data?.message || response.status);
+        throw new Error(data?.message || 'Failed to fetch status.');
       }
+
+      console.log('✅ Status data loaded:', data.data);
+      setStatusData(data.data ?? null);
     } catch (error: any) {
       console.error('❌ Fetch error:', error);
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to fetch status. Please check your email or try again.',
-        variant: 'destructive',
-      });
+      setCheckError('We could not reach our servers to check your application status. Please try again in a moment.');
     } finally {
       setLoading(false);
     }
@@ -149,6 +158,38 @@ const SupplierStatus = () => {
           <div className="animate-spin rounded-full h-16 w-16 border-4 border-primary/20 border-t-primary mx-auto mb-4"></div>
           <p className="text-foreground font-semibold">Loading your application status...</p>
           <p className="text-sm text-muted-foreground mt-2">Checking email: {email}</p>
+          <p className="text-xs text-muted-foreground mt-1">This can take up to a minute while the server wakes up.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (checkError) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background flex items-center justify-center p-4">
+        <div className="text-center glass-card border-2 border-amber-500/30 p-8 rounded-3xl bg-white/40 dark:bg-black/20 backdrop-blur-2xl max-w-md">
+          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-8 h-8 text-white" />
+          </div>
+          <h2 className="text-2xl font-bold text-foreground mb-2">Couldn't Check Application Status</h2>
+          <p className="text-muted-foreground mb-6">{checkError}</p>
+          <div className="space-y-3">
+            <Button
+              onClick={() => fetchStatus()}
+              className="w-full bg-gradient-to-r from-primary to-secondary text-white"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Try Again
+            </Button>
+            <Button
+              onClick={() => navigate('/')}
+              variant="outline"
+              className="w-full border-2 border-primary/30 text-primary"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Return to Homepage
+            </Button>
+          </div>
         </div>
       </div>
     );

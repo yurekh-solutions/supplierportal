@@ -58,6 +58,35 @@ export const wakeUpServer = async (): Promise<boolean> => {
 };
 
 /**
+ * Bounded readiness probe for Render cold starts and gateway outages.
+ * Repeated probes are safe; caller decides what to retry after this resolves.
+ */
+export const waitForApiReady = async (
+  apiUrl: string = API_BASE_URL,
+  timeoutMs: number = 60000
+): Promise<boolean> => {
+  const deadline = Date.now() + timeoutMs;
+  while (true) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return false;
+    try {
+      const response = await fetch(`${apiUrl}/health`, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(Math.min(10000, remaining)),
+      });
+      if (response.ok) {
+        const health = await response.json().catch(() => null);
+        // Older servers report liveness only; accept them during rollout.
+        if (health?.success === true && health.ready !== false) return true;
+      }
+    } catch {
+      // Only the readiness probe is safe to repeat on a network failure.
+    }
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, Math.min(2000, deadline - Date.now()))));
+  }
+};
+
+/**
  * Fetch wrapper with timeout support for Render cold starts.
  */
 export const fetchWithTimeout = async (

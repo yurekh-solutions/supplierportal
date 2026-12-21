@@ -4,8 +4,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/pag
 import { Badge } from '@/pages/components/ui/badge';
 import { Button } from '@/pages/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { waitForApiReady } from '@/lib/apiUtils';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const getApiUrl = () => {
+  if (import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== 'http://localhost:5000/api') {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
+    return 'https://backendmatrix-ritzyard.onrender.com/api';
+  }
+  return 'http://localhost:5000/api';
+};
+
+const API_URL = getApiUrl();
 
 interface SupplierData {
   status: 'pending' | 'approved' | 'rejected';
@@ -19,6 +30,7 @@ const SupplierDashboard = () => {
   const navigate = useNavigate();
   const [supplier, setSupplier] = useState<SupplierData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   
   const email = new URLSearchParams(window.location.search).get('email') || localStorage.getItem('supplierEmail');
 
@@ -32,15 +44,26 @@ const SupplierDashboard = () => {
   }, []);
 
   const fetchStatus = async () => {
+    if (!email) return;
+    setLoading(true);
+    setLoadError(null);
     try {
-      const response = await fetch(`${API_URL}/supplier/check-status?email=${email}`);
-      const data = await response.json();
-
-      if (data.success && data.exists) {
-        setSupplier(data.data);
+      if (!(await waitForApiReady(API_URL))) {
+        throw new Error('Service temporarily unavailable');
       }
+      const response = await fetch(`${API_URL}/supplier/check-status?email=${encodeURIComponent(email)}`, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(30000),
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || !data?.success) {
+        throw new Error('Failed to fetch status');
+      }
+      setSupplier(data.exists ? data.data : null);
     } catch (error) {
-      console.error('Failed to fetch status');
+      console.error('Failed to fetch status', error);
+      setLoadError('We could not reach our servers to load your application. Please try again in a moment.');
     } finally {
       setLoading(false);
     }
@@ -50,6 +73,27 @@ const SupplierDashboard = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center">
         <p className="text-xl">Loading...</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center p-4">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Couldn't Load Application</CardTitle>
+            <CardDescription>{loadError}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Button onClick={() => fetchStatus()} className="w-full">
+              Try Again
+            </Button>
+            <Button onClick={() => navigate('/')} variant="outline" className="w-full">
+              Return to Homepage
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
