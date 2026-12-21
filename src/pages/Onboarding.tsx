@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/pages/components/ui/select';
 import SEOHead from '@/components/SEOHead';
+import { recordAcceptedApplication } from '@/lib/leadEvents';
 
 // Get API URL - use production URL from env or Render backend
 const getApiUrl = () => {
@@ -32,12 +33,25 @@ const getApiUrl = () => {
 
 const API_URL = getApiUrl();
 
-// Pre-warm server function
-const warmUpServer = async () => {
-  try {
-    await fetch(`${API_URL}/health`, { method: 'GET' }).catch(() => {});
-  } catch {
-    // Silently ignore - just warming up
+const waitForApiReady = async (): Promise<boolean> => {
+  const deadline = Date.now() + 60000;
+  while (true) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return false;
+    try {
+      const response = await fetch(`${API_URL}/health`, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(Math.min(10000, remaining)),
+      });
+      if (response.ok) {
+        const health = await response.json();
+        // Older servers report liveness only; accept them during rollout.
+        if (health?.success === true && health.ready !== false) return true;
+      }
+    } catch {
+      // Only the readiness probe is safe to repeat on a network failure.
+    }
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, Math.min(2000, deadline - Date.now()))));
   }
 };
 
@@ -50,10 +64,9 @@ const SupplierOnboarding = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Pre-warm server when reaching step 2 or 3 (before submission)
   useEffect(() => {
-    if (step >= 2) {
-      warmUpServer();
+    if (step === 2) {
+      void fetch(`${API_URL}/health`, { cache: 'no-store', signal: AbortSignal.timeout(15000) }).catch(() => undefined);
     }
   }, [step]);
 
@@ -105,6 +118,7 @@ const SupplierOnboarding = () => {
   };
 
   const handleSubmit = async () => {
+    if (loading) return;
     console.log('🎯 Starting submission validation...');
     setLoading(true);
     
@@ -258,61 +272,34 @@ const SupplierOnboarding = () => {
         }
       });
 
-      // Submit application
-      console.log('📦 Form Data:', {
-        companyName: formData.companyName,
-        email: formData.email,
-        phone: formData.phone,
-        contactPerson: formData.contactPerson,
-        businessType: formData.businessType,
-        password: formData.password ? '***' : 'MISSING',
-        confirmPassword: formData.confirmPassword ? '***' : 'MISSING',
-        address: formData.address,
-        businessDescription: formData.businessDescription,
-        productsOffered: formData.productsOffered,
-        yearsInBusiness: formData.yearsInBusiness,
-        files: Object.keys(files).filter(key => files[key] !== null)
-      });
+      toast({ title: 'Checking service availability', duration: 5000 });
+      const unavailable = 'The service is temporarily unavailable. Your application was not sent. Please try again shortly.';
+      const unconfirmed = 'We could not confirm your application was received. Check your application status before submitting again.';
+      if (!(await waitForApiReady())) throw new Error(unavailable);
 
-      // Show warming up toast for slow servers
-      toast({
-        title: '🚀 Submitting Application...',
-        description: 'Server may take 30-60 seconds to respond. Please wait...',
-        duration: 5000,
-      });
-
-      // Add timeout with AbortController (90 seconds)
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 90000);
-
+      // Never automatically resend an upload whose outcome is unknown.
       const response = await fetch(`${API_URL}/supplier/submit`, {
         method: 'POST',
         body: submitData,
-        signal: controller.signal,
-      });
+        signal: AbortSignal.timeout(90000),
+      }).catch(() => null);
+      if (!response) throw new Error(unconfirmed);
 
-      clearTimeout(timeoutId);
-
-      console.log('✅ Response status:', response.status);
-      console.log('✅ Response ok:', response.ok);
-      
+      const data = await response.json().catch(() => null);
+      if (response.status === 503 && data?.code === 'API_NOT_READY') throw new Error(unavailable);
+      if (response.status >= 500 || response.status === 408 || typeof data?.success !== 'boolean') {
+        throw new Error(unconfirmed);
+      }
       if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        console.error('❌ Server error response:', errorData);
-        
-        // If backend provides missing fields, show them
-        if (errorData?.missingFields && Array.isArray(errorData.missingFields)) {
-          const fieldsList = errorData.missingFields.map((f: string) => `• ${f}`).join('\n');
+        if (Array.isArray(data.missingFields)) {
+          const fieldsList = data.missingFields.map((f: string) => `• ${f}`).join('\n');
           throw new Error(`Missing Required Fields:\n\n${fieldsList}`);
         }
-        
-        throw new Error(errorData?.message || `Server error: ${response.status}`);
+        throw new Error(data.message || 'The application was not accepted. Please review your details.');
       }
 
-      const data = await response.json();
-      console.log('✅ Success response data:', data);
-
-      if (data.success) {
+      if (data.success === true) {
+        recordAcceptedApplication();
         console.log('🎉 SUCCESS! Showing toast and redirecting...');
         console.log('📧 Redirecting to status page with email:', formData.email);
         
@@ -334,18 +321,10 @@ const SupplierOnboarding = () => {
       } else {
         throw new Error(data.message || 'Submission failed');
       }
-    } catch (error: any) {
-      console.error('❌ Submission error:', error);
-      
-      // Handle timeout/abort errors
-      let errorMessage = error.message || 'Failed to submit application. Please check your connection and try again.';
-      if (error.name === 'AbortError') {
-        errorMessage = 'Request timed out. The server may be starting up. Please try again in 1-2 minutes.';
-      }
-      
+    } catch (error) {
       toast({
-        title: 'Error',
-        description: errorMessage,
+        title: 'Application not confirmed',
+        description: error instanceof Error ? error.message : 'We could not confirm your application was received.',
         variant: 'destructive',
         duration: 8000,
       });
@@ -365,9 +344,8 @@ const SupplierOnboarding = () => {
   return (
     <div className="min-h-screen bg-[#f3f0ec] flex items-center justify-center p-4 relative overflow-hidden">
       <SEOHead
-        title="Become a Supplier - Free Registration | ritzyard Supplier Portal"
-        description="Register your construction material business on ritzyard for free. Complete a simple 3-step onboarding, get verified in 24-48 hours and connect with verified buyers across India."
-        keywords="become a supplier, supplier registration India, sell construction materials online, B2B supplier onboarding, GST verified supplier"
+        title="Construction Material Supplier Registration | RitzYard"
+        description="Apply to supply construction materials through RitzYard. Submit company information, business details and supporting documents for review."
         canonicalUrl="https://ritzyardseller.com/onboarding"
       />
       {/* Animated Background - Match Login Page */}
@@ -1077,7 +1055,7 @@ const SupplierOnboarding = () => {
                       <div>
                         <p className="text-sm font-semibold text-blue-900 mb-1">What happens next?</p>
                         <p className="text-xs text-blue-800 leading-relaxed">
-                          Our team will review your application within 24-48 hours. You'll receive an email once approved.
+                          Our team will review your application and email you when there is an update.
                         </p>
                       </div>
                     </div>

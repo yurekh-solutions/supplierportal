@@ -240,6 +240,7 @@ const Marketplace = () => {
   return (
     <div className="min-h-screen bg-[#f3f0ec]">
       <SEOHead
+        noindex
         title="Construction Materials Marketplace | ritzyard Supplier Portal"
         description="Browse construction materials listed by verified suppliers across India - TMT steel, cement, bricks, sand, aggregates, electrical and plumbing materials at competitive B2B prices."
         keywords="construction materials marketplace, TMT steel suppliers, cement wholesale, building materials B2B India"

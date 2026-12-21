@@ -649,8 +649,9 @@ const MiloAI = () => {
   return (
     <div className="min-h-screen bg-gradient-subtle relative overflow-x-hidden">
       <SEOHead
-        title="Milo AI Assistant | ritzyard Supplier Portal"
-        description="Meet Milo - the AI assistant built for construction material suppliers. Get instant market insights, pricing guidance, demand forecasting and business growth recommendations."
+        noindex
+        title="Milo Supplier Assistant | RitzYard"
+        description="Ask Milo about using the RitzYard Supplier Portal."
         keywords="Milo AI, AI procurement assistant, supplier AI tools, construction market insights India"
         canonicalUrl="https://ritzyardseller.com/milo"
       />

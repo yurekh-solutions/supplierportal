@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { supplierOpportunities } from './SupplierOpportunity';
+import { isPrerender } from '@/lib/leadEvents';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Menu, X, Package, FileCheck, Zap, Users, Phone, ShieldCheck, Mail, MapPin, Star, Sparkles, TrendingUp, Award, Globe, ChevronRight, Clock, BarChart3, Headphones, Truck, ShoppingCart, Target, Lock, MessageCircle, BadgeCheck, CheckCircle2, Percent, DollarSign, Boxes, TrendingDown, Lightbulb, Rocket, Network, Megaphone, LineChart, Building2, Handshake, Search, UserPlus, ShieldAlert, CircleDollarSign, Mic } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
@@ -29,22 +31,22 @@ const LandingPage = () => {
     {
       url: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&h=600&fit=crop',
       title: 'Construction Materials',
-      subtitle: 'Premium Quality Products'
+      subtitle: 'Materials for Project Requests'
     },
     {
       url: 'https://images.unsplash.com/photo-1513467535987-fd81bc7d62f8?w=800&h=600&fit=crop',
       title: 'Building Supplies',
-      subtitle: 'Comprehensive Inventory'
+      subtitle: 'List Your Product Range'
     },
     {
       url: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=800&h=600&fit=crop',
-      title: 'Quality Products',
-      subtitle: 'Certified & Verified'
+      title: 'Material Specifications',
+      subtitle: 'List Grades and Sizes'
     },
     {
       url: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&h=600&fit=crop',
-      title: 'Professional Service',
-      subtitle: '24/7 Support Available'
+      title: 'Supplier Applications',
+      subtitle: 'Prepare Your Business Details'
     },
   ];
 
@@ -59,7 +61,7 @@ const LandingPage = () => {
     {
       number: '02',
       title: 'Verify Documents',
-      description: 'Upload GST certificate and business documents. Our team reviews within 24-48 hours for approval.',
+      description: 'Upload the business documents requested in the application for review.',
       icon: FileCheck,
       image: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&h=600&fit=crop'
     },
@@ -72,8 +74,8 @@ const LandingPage = () => {
     },
     {
       number: '04',
-      title: 'Start Selling',
-      description: 'Connect with verified buyers instantly. Receive orders and grow your business nationwide.',
+      title: 'Respond to Inquiries',
+      description: 'After approval, respond to relevant requests with quotes based on your materials and delivery area.',
       icon: Users,
       image: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&h=600&fit=crop'
     },
@@ -82,13 +84,13 @@ const LandingPage = () => {
   const features = [
     {
       icon: TrendingUp,
-      title: 'Smart Analytics',
-      description: 'Real-time insights and data-driven decisions for your business growth'
+      title: 'Supplier Dashboard',
+      description: 'Review your listings, inquiries and orders from the supplier dashboard.'
     },
     {
       icon: Lock,
-      title: 'Secure Platform',
-      description: 'Bank-grade security with encrypted transactions and data protection'
+      title: 'Supplier Account',
+      description: 'Sign in to access your listings and account information.'
     },
     {
       icon: Globe,
@@ -97,8 +99,8 @@ const LandingPage = () => {
     },
     {
       icon: Award,
-      title: 'Quality Assured',
-      description: 'Verified buyer and products with quality certification standards'
+      title: 'Application Review',
+      description: 'Submit your company details and supporting documents for review.'
     }
   ];
 
@@ -108,77 +110,48 @@ const LandingPage = () => {
     title: "Supplier Matching",
     badge: "Smart",
     description:
-      "Instantly connect with high-intent, verified buyers searching for your products and increase your conversion rate.",
+      "Keep your listings current so relevant buyer requests can be matched to the materials you supply.",
   },
   {
     icon: Percent,
-    title: "Price Intelligence",
-    badge: "Data-Driven",
+    title: "Quote Preparation",
+    badge: "RFQs",
     description:
-      "Access real-time market pricing insights and competitor trends to quote smarter and stay competitive.",
+      "Use the requested grade, quantity and delivery location to prepare your quote.",
   },
   {
     icon:  ShieldCheck,
-    title: "Quality Assurance",
-    badge: "99.8%",
+    title: "Quote Documentation",
+    badge: "Specifications",
     description:
-      "Work only with trusted and verified buyers, ensuring transparency and reducing fake or low-quality inquiries.",
+      "Specify any test reports or certificates you can provide for a particular quote.",
   },
   {
     icon: Clock,
-    title: "Real-time Tracking",
-    badge: "24/7",
+    title: "Inquiry Status",
+    badge: "Dashboard",
     description:
-      "Track RFQs, quotations, orders, and deliveries with complete visibility throughout the procurement lifecycle.",
+      "Use the portal to review inquiry and order updates.",
   },
 ];
 
  
 
-  const supplierTestimonials = [
-    {
-      name: 'Rajesh Kumar',
-      company: 'Kumar Steel & Cement',
-      location: 'Mumbai',
-      rating: 5,
-      text: 'RitzYard transformed our business. 50% increase in orders within 3 months. Easy platform and excellent support.',
-      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop',
-      verified: true
-    },
-    {
-      name: 'Priya Sharma',
-      company: 'Sharma Building Materials',
-      location: 'Delhi',
-      rating: 5,
-      text: 'Finally, a platform that understands suppliers. The analytics dashboard helps us make informed decisions daily.',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&h=100&fit=crop',
-      verified: true
-    },
-    {
-      name: 'Amit Patel',
-      company: 'Patel Construction Supplies',
-      location: 'Mumbai',
-      rating: 5,
-      text: 'Automated inventory management saved countless hours. We focus on expanding instead of paperwork now.',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop',
-      verified: true
-    }
-  ];
 
  
   const faqs = [
     {
       question: 'How do I get started as a supplier?',
-      answer: 'Simply click "Get Started", fill in your business details, verify your documents (GST certificate), and once approved, you can start listing products immediately.'
+      answer: 'Open the supplier application, enter your company and product details, and attach the requested documents. Once approved, you can list products.'
     },
    
     {
       question: 'How long does verification take?',
-      answer: 'Document verification typically takes 24-48 hours. Our team reviews each application carefully to maintain quality standards.'
+      answer: 'Review time depends on the information and documents provided. The team will let you know if additional details are needed.'
     },
     {
-      question: 'What payment methods are supported?',
-      answer: 'We support all major payment methods including UPI, Net Banking, Credit/Debit Cards, and Digital Wallets. All transactions are 100% secure.'
+      question: 'How do I receive procurement inquiries?',
+      answer: 'After approval, keep your products and capabilities current. RitzYard can match relevant buyer requests to your listed materials.'
     },
     {
       question: 'Can I manage inventory from mobile?',
@@ -186,7 +159,7 @@ const LandingPage = () => {
     },
     {
       question: 'What kind of support do you provide?',
-      answer: 'We offer 24/7 customer support via phone, email, and live chat. Our dedicated team is always ready to help you succeed.'
+      answer: 'Use the contact details on this page for questions about your supplier application or account.'
     }
   ];
 
@@ -204,6 +177,7 @@ const LandingPage = () => {
 
   // GSAP Animations
   useEffect(() => {
+    if (isPrerender) return;
     // Hero Section Animation
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
@@ -273,6 +247,7 @@ const LandingPage = () => {
 
   // Features Animation
   useEffect(() => {
+    if (isPrerender) return;
     const ctx = gsap.context(() => {
       gsap.from('.feature-card', {
         scrollTrigger: {
@@ -293,6 +268,7 @@ const LandingPage = () => {
 
   // Process Steps Animation
   useEffect(() => {
+    if (isPrerender) return;
     const ctx = gsap.context(() => {
       gsap.from('.process-card', {
         scrollTrigger: {
@@ -313,6 +289,7 @@ const LandingPage = () => {
 
   // Metrics Section Animation
   useEffect(() => {
+    if (isPrerender) return;
     const ctx = gsap.context(() => {
       const metricsCards = metricsRef.current?.querySelectorAll('.metrics-card');
       if (metricsCards) {
@@ -353,6 +330,7 @@ const LandingPage = () => {
 
   // Benefits Section Animation
   useEffect(() => {
+    if (isPrerender) return;
     const ctx = gsap.context(() => {
       const benefitCards = benefitsRef.current?.querySelectorAll('.benefit-card');
       if (benefitCards) {
@@ -378,21 +356,12 @@ const LandingPage = () => {
   return (
     <>
       <SEOHead
-        title="RitzYard Supplier Portal - Grow Your Construction Materials Business | Free Registration"
-        description="Join India's #1 B2B marketplace for construction materials. Connect with 10,000+ verified buyers, get AI-powered business tools, and grow your revenue. Free supplier registration."
-        keywords="supplier registration India, construction material supplier, B2B marketplace, building materials wholesale, steel suppliers, cement distributors, verified buyers, supplier portal"
+        title="Find Construction Procurement Opportunities in India | RitzYard Supplier Portal"
+        description="Apply to supply construction materials through RitzYard. List your products, receive relevant procurement inquiries, and respond to project buyers."
         canonicalUrl="https://ritzyardseller.com/"
         structuredData={{
           "@context": "https://schema.org",
           "@graph": [
-            {
-              "@type": "WebSite",
-              "@id": "https://ritzyardseller.com/#website",
-              "name": "ritzyard Supplier Portal",
-              "url": "https://ritzyardseller.com",
-              "inLanguage": "en-IN",
-              "publisher": { "@id": "https://ritzyardseller.com/#organization" }
-            },
             {
               "@type": "FAQPage",
               "@id": "https://ritzyardseller.com/#faq",
@@ -542,27 +511,25 @@ const LandingPage = () => {
             <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full glass-card border-2 border-primary/30 backdrop-blur-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
               <Sparkles className="w-4 h-4 text-primary animate-pulse flex-shrink-0" />
               <span className="text-xs sm:text-sm font-semibold bg-gradient-to-r from-primary via-primary-glow to-secondary bg-clip-text text-transparent">
-                Trusted by 500+ suppliers across India
+                Supplier portal for businesses in India
               </span>
             </div>
           </div>
 
           {/* Main Heading with 3D Effect */}
           <h1 className="hero-title text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-foreground mb-4 sm:mb-6 leading-tight px-2 sm:px-4 preserve-3d">
-            <span className="block mb-2">Procurement Made</span>
-            <span className="block text-gradient drop-shadow-2xl leading-tight">
-              <span className="inline-block">Intelligent with</span>{' '}
-              <span className="inline-block">Innovation</span>
-            </span>
+            <span className="block mb-2">Find procurement opportunities</span>
+            <span className="block text-gradient drop-shadow-2xl leading-tight">for construction material suppliers</span>
           </h1>
 
           {/* Subheading */}
           <p className="hero-subtitle text-sm sm:text-base md:text-lg lg:text-xl text-muted-foreground max-w-3xl mx-auto mb-8 sm:mb-10 px-4 leading-relaxed">
-            Explore our comprehensive suite of AI-powered tools designed to transform your construction material procurement process
+            Apply to list your materials and respond to relevant project inquiries from procurement buyers in India.
           </p>
 
           {/* CTA Buttons */}
           <div className="hero-buttons flex flex-col sm:flex-row items-center justify-center gap-4 mb-8 sm:mb-12">
+            <Link to="/onboarding" className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">Apply as a supplier</Link>
             <Button
               size="lg"
               onClick={() => navigate('/milo')}
@@ -609,7 +576,7 @@ const LandingPage = () => {
                       <div className="space-y-1.5">
                         <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full glass-card border border-white/30 backdrop-blur-md w-fit">
                           <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-                          <span className="text-white text-[10px] font-semibold">Premium Quality</span>
+                          <span className="text-white text-[10px] font-semibold">Supplier Categories</span>
                         </div>
                         <h3 className="text-white text-sm sm:text-base font-bold drop-shadow-lg line-clamp-2">
                           {image.title}
@@ -858,46 +825,6 @@ const LandingPage = () => {
 
 
 
-      {/* Testimonials Section */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-secondary/5 via-background to-primary/5">
-        <div className="container mx-auto max-w-6xl">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-4">
-              <Star className="w-4 h-4" />
-              Success Stories
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-              Trusted by <span className="text-primary">Industry Leaders</span>
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {supplierTestimonials.map((testimonial, i) => (
-              <div key={i} className="relative group perspective-1000">
-                <div className="absolute -top-4 left-6 w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center z-10 group-hover:scale-110 transition-transform">
-                  <Star className="w-6 h-6 text-primary fill-primary" />
-                </div>
-                <div className="pt-8 px-6 pb-6 border-2 border-border rounded-2xl glass-card hover:shadow-3xl transition-all duration-500 hover:-translate-y-2 transform-style-3d">
-                  <p className="text-muted-foreground leading-relaxed mb-6 italic">"{testimonial.text}"</p>
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={testimonial.avatar}
-                      alt={testimonial.name}
-                      className="w-12 h-12 rounded-full object-cover ring-2 ring-primary/20"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-semibold text-foreground">{testimonial.name}</h4>
-                        {testimonial.verified && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                      </div>
-                      <p className="text-sm text-muted-foreground">{testimonial.company}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Interactive Platform Features - 3D Showcase */}
     
@@ -965,7 +892,7 @@ const LandingPage = () => {
               Ready to <span className="text-primary">Get Started</span>?
             </h2>
             <p className="text-base text-muted-foreground max-w-2xl mx-auto mb-8">
-              Join hundreds of suppliers already growing their business with RitzYard's AI-powered platform
+              Tell RitzYard what you supply and where you can deliver. The team will review your application.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button
@@ -974,7 +901,7 @@ const LandingPage = () => {
                 className="px-10 py-6 text-lg font-semibold bg-gradient-to-r from-primary via-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300"
               >
                 <span className="flex items-center gap-2">
-                  Create Free Account
+                  Start supplier application
                   <ArrowRight className="w-5 h-5" />
                 </span>
               </Button>
@@ -989,6 +916,12 @@ const LandingPage = () => {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <h2 className="mb-4 text-2xl font-semibold">Supplier opportunities by material</h2>
+        <ul className="mb-4 flex flex-wrap gap-4">{supplierOpportunities.map((item) => <li key={item.path}><Link className="underline" to={item.path}>{item.label}</Link></li>)}</ul>
+        <p>Buying materials for a project? <a className="underline" href="https://ritzyard.com/">Visit the buyer procurement site</a>.</p>
       </section>
 
       {/* Footer with Glass Effect */}

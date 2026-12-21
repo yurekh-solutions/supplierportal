@@ -2,16 +2,13 @@
   RewriteEngine On
   RewriteBase /
 
-  # Serve static files directly (sitemap, robots, images)
-  RewriteCond %{REQUEST_URI} ^/(sitemap\.xml|robots\.txt|.*\.(png|jpg|jpeg|gif|svg|ico))$ [NC]
-  RewriteRule ^ - [L]
-
-  # SPA fallback - rewrite to index.html for non-existent files/directories
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_URI} !/\.well-known/acme-challenge/[0-9a-zA-Z_-]+$
-  RewriteRule ^ index.html [QSA,L]
+  # Serve prerendered extensionless URLs and preserve only known SPA routes.
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+  RewriteRule ^(marketplace|login|forgot-password|reset-password|status|dashboard|products(/(inquiries|add))?|orders|profile|intelligence|test|milo|chat/[^/]+|automation/(auto-reply|lead-scoring|order-automation|smart-inventory|price-optimizer|analytics-hub))/?$ spa-shell.html [L]
 </IfModule>
+
+ErrorDocument 404 /404.html
 
 # index.html must never be cached so new deployments load immediately
 <IfModule mod_headers.c>

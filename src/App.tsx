@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n/config';
 import { Toaster } from '@/pages/components/ui/toaster';
@@ -38,6 +38,23 @@ import OrderAutomationPage from './pages/OrderAutomationPage';
 import SmartInventoryPage from './pages/SmartInventoryPage';
 import PriceOptimizerPage from './pages/PriceOptimizerPage';
 import AnalyticsHubPage from './pages/AnalyticsHubPage';
+import SEOHead from './components/SEOHead';
+import SupplierOpportunity, { supplierOpportunities } from './pages/SupplierOpportunity';
+import { isPrerender } from './lib/leadEvents';
+
+function PrivateRouteSEO() {
+  const { pathname } = useLocation();
+  return /^\/(?:chat\/[^/]+|forgot-password|reset-password|status|dashboard|products(?:\/inquiries|\/add)?|orders|profile|intelligence|test|automation\/[^/]+)\/?$/i.test(pathname)
+    ? <SEOHead title="Supplier account | RitzYard" noindex /> : null;
+}
+
+function NotFound() {
+  return <main className="mx-auto max-w-3xl px-6 py-24">
+    <SEOHead title="Page not found | RitzYard Supplier Portal" noindex />
+    <h1 className="text-4xl font-bold">Page not found</h1>
+    <p className="mt-4"><Link to="/" className="underline">Return to the supplier portal</Link></p>
+  </main>;
+}
 
 function App() {
   const [isTranslating, setIsTranslating] = useState(false);
@@ -61,10 +78,10 @@ function App() {
         <Sonner />
         
         {/* Google Translate Widget - Hidden Implementation */}
-        <GoogleTranslateWidget />
+        {!isPrerender && <GoogleTranslateWidget />}
         
         {/* First Visit Language Selection Modal */}
-        <FirstVisitLanguageModal onLanguageSelect={handleLanguageSelect} />
+        {!isPrerender && <FirstVisitLanguageModal onLanguageSelect={handleLanguageSelect} />}
         
         {/* Translation Progress Popup */}
         <TranslationPopup 
@@ -79,9 +96,11 @@ function App() {
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           {/* ✅ Correct placement for ScrollToTop - Inside BrowserRouter */}
           <ScrollToTop />
+          <PrivateRouteSEO />
           
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            {supplierOpportunities.map((opportunity) => <Route key={opportunity.path} path={opportunity.path} element={<SupplierOpportunity opportunity={opportunity} />} />)}
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/chat/:inquiryId" element={<BuyerChat />} />
             <Route path="/login" element={<Login />} />
@@ -107,7 +126,7 @@ function App() {
             <Route path="/automation/smart-inventory" element={<SmartInventoryPage />} />
             <Route path="/automation/price-optimizer" element={<PriceOptimizerPage />} />
             <Route path="/automation/analytics-hub" element={<AnalyticsHubPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>

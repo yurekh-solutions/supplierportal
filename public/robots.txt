@@ -3,19 +3,7 @@
 User-agent: *
 Allow: /
 
-# Private supplier dashboard pages - do not crawl
-Disallow: /dashboard
-Disallow: /products
-Disallow: /orders
-Disallow: /profile
-Disallow: /status
-Disallow: /intelligence
-Disallow: /automation/
-Disallow: /chat/
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /test
-Disallow: /admin/
+# App shells return noindex. Leave them crawlable so search engines can see it.
 Disallow: /api/
 
 Sitemap: https://ritzyardseller.com/sitemap.xml

@@ -144,6 +144,7 @@ const SupplierLogin = () => {
   return (
     <div className="min-h-screen  bg-[#f3f0ec] flex items-center justify-center p-4 relative overflow-hidden">
       <SEOHead
+        noindex
         title="Supplier Login | ritzyard Supplier Portal"
         description="Log in to your ritzyard supplier account to manage products, respond to buyer inquiries, track orders and grow your construction material business across India."
         keywords="ritzyard supplier login, supplier portal login, seller dashboard, construction material supplier India"
