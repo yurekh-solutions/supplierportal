@@ -1948,18 +1948,18 @@ Does this look good? Reply YES to save or NO to edit.`);
                     <Target className="w-5 h-5 text-green-600" />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-foreground mb-1">Lead Scoring</h4>
-                    <p className="text-xs text-muted-foreground mb-3">Identify high-value leads automatically</p>
+                    <h4 className="font-bold text-foreground mb-1">Buyer Leads</h4>
+                    <p className="text-xs text-muted-foreground mb-3">Buyers who asked for your product</p>
                     <div className="flex items-center gap-1 text-xs text-green-600 font-semibold">
-                      <span>↑ Conversion +45%</span>
+                      <span>Reply fast to win the order</span>
                     </div>
                   </div>
                 </div>
               </button>
 
-              {/* Tool 3: Order Automation */}
+              {/* Tool 3: My Orders - the page where the supplier accepts and sends an order */}
               <button
-                onClick={() => navigate('/automation/order-automation')}
+                onClick={() => navigate('/orders')}
                 className="glass-card border-2 border-white/30 rounded-2xl p-5 hover:border-purple-500/50 hover:shadow-xl hover:scale-105 transition-all duration-300 backdrop-blur-xl bg-white/20 dark:bg-white/5 group cursor-pointer text-left w-full"
               >
                 <div className="flex items-start gap-3">
@@ -1967,10 +1967,10 @@ Does this look good? Reply YES to save or NO to edit.`);
                     <ShoppingBag className="w-5 h-5 text-purple-600" />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-foreground mb-1">Order Automation</h4>
-                    <p className="text-xs text-muted-foreground mb-3">Auto-process & fulfill orders seamlessly</p>
+                    <h4 className="font-bold text-foreground mb-1">My Orders</h4>
+                    <p className="text-xs text-muted-foreground mb-3">Say yes to an order, then tell us what you sent</p>
                     <div className="flex items-center gap-1 text-xs text-purple-600 font-semibold">
-                      <span>↓ Time -60%</span>
+                      <span>Stock updates when you send</span>
                     </div>
                   </div>
                 </div>
@@ -1986,10 +1986,10 @@ Does this look good? Reply YES to save or NO to edit.`);
                     <BarChart3 className="w-5 h-5 text-amber-600" />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-foreground mb-1">Smart Inventory</h4>
-                    <p className="text-xs text-muted-foreground mb-3">Real-time stock tracking & alerts</p>
+                    <h4 className="font-bold text-foreground mb-1">My Stock</h4>
+                    <p className="text-xs text-muted-foreground mb-3">Add what you have, see what is left</p>
                     <div className="flex items-center gap-1 text-xs text-amber-600 font-semibold">
-                      <span>↑ Efficiency +55%</span>
+                      <span>Warning when stock goes low</span>
                     </div>
                   </div>
                 </div>
