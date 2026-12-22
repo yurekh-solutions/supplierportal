@@ -1,11 +1,11 @@
 name: Keep Backend Warm (portal schedule)
 
-# Second repository, independent GitHub Actions queue. GitHub throttles
-# scheduled workflows on the free plan, so a ping from another repo makes an
-# idle gap long enough to sleep the free Render instance much less likely.
+# Staggered copy of the backend keep-alive that lives in the supplier portal
+# repo, so the warm windows overlap with the backend workflows. See
+# backendmatrix/.github/workflows/keep-alive.yml for the loop design.
 on:
   schedule:
-    - cron: '2,23,44 * * * *'
+    - cron: '37 1,7,13,19 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -15,16 +15,21 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
-      - name: Ping backend health endpoint
+      - name: Hold backend warm
         run: |
-          for attempt in 1 2; do
-            response=$(curl -sS --max-time 100 https://backendmatrix-ritzyard.onrender.com/api/health) || true
-            if printf '%s\n' "$response" | jq -e '.success == true and .ready != false' >/dev/null 2>&1; then
-              echo "Backend is warm (attempt $attempt)"
-              exit 0
+          end=$((SECONDS + 20400))
+          while [ "$SECONDS" -lt "$end" ]; do
+            ts=$(date -u +%H:%M:%S)
+            response=$(curl -sS -w '\n%{http_code}' --max-time 100 \
+              https://backendmatrix-ritzyard.onrender.com/api/health) || true
+            code=$(printf '%s\n' "$response" | tail -n 1)
+            json=$(printf '%s\n' "$response" | sed '$d')
+            if printf '%s' "$json" | grep -q '"success":true' && ! printf '%s' "$json" | grep -q '"ready":false'; then
+              echo "$ts awake (HTTP $code)"
+            else
+              echo "$ts not ready (HTTP $code)"
             fi
-            sleep 25
+            sleep 240
           done
-          echo "Backend did not report ready"
-          exit 1
