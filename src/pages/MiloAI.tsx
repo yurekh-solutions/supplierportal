@@ -750,11 +750,11 @@ const MiloAI = () => {
                         ? (language === "en-IN" ? '🔊 Speaking...' : '🔊 बोल रहा है...') 
                         : isProcessing 
                         ? (language === "en-IN" ? '💭 Thinking...' : '💭 सोच रहा है...') 
-                        : (language === "en-IN" ? '✨ Online & Ready' : '✨ ऑनलाइन और तैयार')
+                        : (language === "en-IN" ? 'Online & Ready' : 'ऑनलाइन और तैयार')
                       }
                     </span>
                     <span className="sm:hidden">
-                      {isSpeaking ? '🔊' : isProcessing ? '💭' : '✨'}
+                      {isSpeaking ? '🔊' : isProcessing ? '💭' : '🤖'}
                     </span>
                   </div>
                   {soundEnabled && (

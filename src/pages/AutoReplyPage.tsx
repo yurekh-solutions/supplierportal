@@ -101,7 +101,7 @@ export default function AutoReplyPage() {
       const data = await res.json();
       if (data.success && data.reply) {
         setForm(f => ({ ...f, responseText: data.reply }));
-        toast({ title: '✨ AI Generated', description: 'Response generated successfully!' });
+        toast({ title: 'AI Generated', description: 'Response generated successfully!' });
       }
     } catch {
       toast({ title: 'Error', description: 'AI generation failed', variant: 'destructive' });
@@ -285,7 +285,7 @@ export default function AutoReplyPage() {
                   <label className="text-sm font-medium text-foreground">Response Text</label>
                   <Button size="sm" variant="outline" onClick={handleGenerateAI} disabled={generating} className="text-purple-600 border-purple-200">
                     {generating ? <Loader className="w-3 h-3 animate-spin mr-1" /> : <Zap className="w-3 h-3 mr-1" />}
-                    {generating ? 'Generating...' : '✨ Generate with AI'}
+                    {generating ? 'Generating...' : 'Generate with AI'}
                   </Button>
                 </div>
                 <Textarea

@@ -107,7 +107,7 @@ const Marketplace = () => {
         });
         // Log first 3 products for verification
         data.data?.slice(0, 3).forEach((p: Product, idx: number) => {
-          console.log(`\n✨ Product ${idx + 1}: ${p.name}`);
+          console.log(`\nProduct ${idx + 1}: ${p.name}`);
           console.log(`   Image field: ${!!p.image}`);
           console.log(`   Image URL: "${p.image}"`);
           if (p.image) {

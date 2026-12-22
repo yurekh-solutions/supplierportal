@@ -429,7 +429,7 @@ const getRecommendedProducts = () => {
         
         setTimeout(() => {
           setAutoReplyStep('confirm');
-          addBotMessage(`✨ AI-Generated Response:
+          addBotMessage(`AI-Generated Response:
 
 "${data.reply}"
 
@@ -1380,7 +1380,7 @@ Does this look good? Reply YES to save or NO to edit.`);
     
     // Show success toast
     toast({
-      title: '✨ Product Details Auto-Filled',
+      title: 'Product Details Auto-Filled',
       description: `Loaded complete information for "${product.name}"`,
       variant: 'default',
     });
@@ -1543,7 +1543,7 @@ Does this look good? Reply YES to save or NO to edit.`);
   const getCategoryColor = (category: string) => {
     const colors: Record<string, { bg: string; text: string; border: string; icon: string }> = {
       'mild-steel': { bg: 'from-slate-500 to-slate-600', text: 'text-slate-700', border: 'border-slate-300', icon: '⚙️' },
-      'stainless-steel': { bg: 'from-gray-400 to-gray-500', text: 'text-gray-700', border: 'border-gray-300', icon: '✨' },
+      'stainless-steel': { bg: 'from-gray-400 to-gray-500', text: 'text-gray-700', border: 'border-gray-300', icon: '🔩' },
       'construction': { bg: 'from-orange-500 to-amber-600', text: 'text-orange-700', border: 'border-orange-300', icon: '🏗️' },
       'electrical': { bg: 'from-yellow-500 to-amber-500', text: 'text-yellow-700', border: 'border-yellow-300', icon: '⚡' },
     };
@@ -2170,7 +2170,7 @@ Does this look good? Reply YES to save or NO to edit.`);
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
               <div className="flex items-center gap-3 sm:gap-4">
                 <div>
-                  <h3 className=" text-gradient text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">Recommended by AI <span className="text-lg sm:text-xl text-yellow">✨</span></h3>
+                  <h3 className=" text-gradient text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">Recommended by AI</h3>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">AI-powered recommendations based on your product additions</p>
                 </div>
               </div>
@@ -2879,7 +2879,6 @@ Does this look good? Reply YES to save or NO to edit.`);
                   onClick={() => handleAutoReplyAction('Create Auto-Reply')}
                   className="w-full bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:from-blue-600 hover:via-blue-700 hover:to-blue-800 text-white rounded-2xl text-sm py-3 font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 border border-blue-400/30"
                 >
-                  <span className="text-lg">✨</span>
                   <span>Create Auto-Reply</span>
                 </Button>
                 <Button
