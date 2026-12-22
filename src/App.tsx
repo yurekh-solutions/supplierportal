@@ -33,6 +33,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 // Automation Suite Pages
 import AutoReplyPage from './pages/AutoReplyPage';
+import BulkListingPage from './pages/BulkListingPage';
 import LeadScoringPage from './pages/LeadScoringPage';
 import OrderAutomationPage from './pages/OrderAutomationPage';
 import SmartInventoryPage from './pages/SmartInventoryPage';
@@ -124,6 +125,7 @@ function App() {
             <Route path="/automation/lead-scoring" element={<LeadScoringPage />} />
             <Route path="/automation/order-automation" element={<OrderAutomationPage />} />
             <Route path="/automation/smart-inventory" element={<SmartInventoryPage />} />
+            <Route path="/automation/bulk-upload" element={<BulkListingPage />} />
             <Route path="/automation/price-optimizer" element={<PriceOptimizerPage />} />
             <Route path="/automation/analytics-hub" element={<AnalyticsHubPage />} />
             <Route path="*" element={<NotFound />} />
