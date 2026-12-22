@@ -26,6 +26,12 @@ interface Lead {
   inquiryCount?: number;
   lastActivity?: string;
   createdAt: string;
+  // Set for buyer requests pulled straight from RFQs and material inquiries.
+  inquiryNumber?: string;
+  chatThreadId?: string;
+  sourceType?: 'lead' | 'material_inquiry' | 'rfq';
+  matchedOn?: string[];
+  fromYourProductPage?: boolean;
 }
 
 function ScoreRing({ score }: { score: number }) {
@@ -294,7 +300,27 @@ export default function LeadScoringPage() {
                         {lead.status && lead.status !== 'new' && (
                           <Badge variant="outline" className="text-xs capitalize">{lead.status}</Badge>
                         )}
+                        {lead.fromYourProductPage ? (
+                          <Badge className="bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-500/10 dark:text-orange-400 text-xs">
+                            Buyer asked about your product
+                          </Badge>
+                        ) : (lead.matchedOn?.length ?? 0) > 0 && (
+                          <Badge variant="outline" className="text-xs text-muted-foreground">
+                            Matches: {lead.matchedOn!.slice(0, 3).join(', ')}
+                          </Badge>
+                        )}
                       </div>
+
+                      {/* Every lead can be answered from the chat on the inquiries page */}
+                      {(lead.inquiryNumber || lead.chatThreadId || lead.sourceType) && (
+                        <Button
+                          size="sm"
+                          onClick={() => navigate('/products/inquiries')}
+                          className="mt-3 bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">
+                          <MessageSquare className="w-4 h-4 mr-1" />
+                          Reply to this buyer
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </CardContent>
