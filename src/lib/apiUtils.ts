@@ -132,52 +132,90 @@ const forgetApiReady = (apiUrl: string): void => {
 
 const API_SEGMENT = '/api/';
 
-// Only the hosted Render backend sleeps; third-party /api/ calls pass through untouched.
-const isColdStartProneHost = (hostname: string): boolean =>
-  !isLoopbackHost(hostname) && hostname.endsWith('.onrender.com');
+// Requests are only held when they target the exact backend this app is
+// configured for. CDNs, uploads and third-party /api/ paths pass through.
+const API_ORIGIN = (() => {
+  try {
+    return new URL(API_BASE_URL, typeof window !== 'undefined' ? window.location.href : 'http://localhost').origin;
+  } catch {
+    return '';
+  }
+})();
+
+// The gate may delay a request but must never hang it, so the wait is capped
+// far below the browser timeout and the request goes out once the cap is hit.
+const MAX_GATE_WAIT_MS = 20000;
+
+const originOf = (url: string): string => {
+  try {
+    return new URL(url, typeof window !== 'undefined' ? window.location.href : 'http://localhost').origin;
+  } catch {
+    return '';
+  }
+};
 
 const apiBaseFromUrl = (url: string): string | null => {
   const index = url.indexOf(API_SEGMENT);
-  if (index === -1) return null;
-  let parsed: URL;
-  try {
-    parsed = new URL(url, typeof window !== 'undefined' ? window.location.href : undefined);
-  } catch {
-    return null;
-  }
-  if (!isColdStartProneHost(parsed.hostname)) return null;
-  return `${parsed.protocol}//${parsed.host}${url.slice(index, index + API_SEGMENT.length - 1)}`;
+  if (!API_ORIGIN || index === -1) return null;
+  if (originOf(url) !== API_ORIGIN) return null;
+  return `${API_ORIGIN}${url.slice(index, index + API_SEGMENT.length - 1)}`;
 };
 
 /**
- * Queue every backend call behind one shared wake-up probe.
- * Render's edge answers a sleeping instance without CORS headers, so a request
- * fired during cold start surfaces in the console as a CORS / "Failed to fetch"
- * error even though the API itself is configured correctly.
+ * Readiness wait with a hard ceiling. Resolving false on timeout is deliberate:
+ * the caller still issues the request, so a stalled probe costs a delay and
+ * never turns into a blocked or failed call.
+ */
+const waitBounded = (apiUrl: string): Promise<boolean> => {
+  let timer: ReturnType<typeof setTimeout> = undefined;
+  const cap = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(false), MAX_GATE_WAIT_MS);
+  });
+  return Promise.race([ensureApiReady(apiUrl).catch(() => false), cap]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+};
+
+/**
+ * Queue backend calls on the configured API origin behind one shared wake-up
+ * probe. Render's edge answers a sleeping instance without CORS headers, so a
+ * request fired during cold start surfaces in the console as a CORS /
+ * "Failed to fetch" error even though the API itself is configured correctly.
+ * The gate is fail-open: it only ever adds a bounded delay, arguments and
+ * callers stay untouched.
  */
 export const installApiReadinessGate = (): void => {
   if (typeof window === 'undefined' || (window as any).__ritzyardApiReadyGate) return;
   (window as any).__ritzyardApiReadyGate = true;
   const nativeFetch = rawFetch;
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const url =
-      typeof input === 'string' ? input
-        : input instanceof URL ? input.href
-          : (input as Request).url;
-    const base = apiBaseFromUrl(url);
+    let base: string | null = null;
+    try {
+      const url =
+        typeof input === 'string' ? input
+          : input instanceof URL ? input.href
+            : (input as Request).url;
+      base = apiBaseFromUrl(url);
+    } catch {
+      base = null;
+    }
     if (!base) return nativeFetch(input as RequestInfo, init);
-    await ensureApiReady(base);
+    await waitBounded(base);
     try {
       return await nativeFetch(input as RequestInfo, init);
     } catch (error) {
-      // The cached readiness can go stale if the instance sleeps mid-session.
-      // Read-only requests are safe to run once more after a fresh wake-up.
-      const method = (init?.method || (input as Request).method || 'GET').toUpperCase();
-      const aborted = error instanceof DOMException && error.name === 'AbortError';
-      if (aborted || method !== 'GET' || init?.body) throw error;
-      forgetApiReady(base);
-      await ensureApiReady(base);
-      return nativeFetch(input as RequestInfo, init);
+      try {
+        // The cached readiness can go stale if the instance sleeps mid-session.
+        // Read-only requests are safe to run once more after a fresh wake-up.
+        const method = (init?.method || (input as Request).method || 'GET').toUpperCase();
+        const aborted = error instanceof DOMException && error.name === 'AbortError';
+        if (aborted || method !== 'GET' || init?.body) throw error;
+        forgetApiReady(base);
+        await waitBounded(base);
+        return await nativeFetch(input as RequestInfo, init);
+      } catch {
+        throw error;
+      }
     }
   };
 };
