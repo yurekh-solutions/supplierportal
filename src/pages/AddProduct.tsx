@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, X, Upload, Send, Package, Home, Zap, Award, TrendingUp, CheckCircle, MapPin, Clock, Lightbulb, Star, Globe, Users, MessageSquare, IndianRupee, Scale, Tag, Sparkles } from 'lucide-react';
+import { ArrowLeft, X, Upload, Send, Package, Home, Zap, Award, TrendingUp, CheckCircle, MapPin, Clock, Lightbulb, Star, Globe, Users, MessageSquare, IndianRupee, Scale, Tag } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
 import { Input } from '@/pages/components/ui/input';
 import { Label } from '@/pages/components/ui/label';
@@ -870,7 +870,6 @@ const AddProduct = () => {
                   <div className="mb-6 rounded-2xl border-2 overflow-hidden" style={{ borderColor: '#c1482b' }}>
                     {/* Header */}
                     <div className="px-4 py-3 flex items-center gap-2" style={{ background: 'linear-gradient(135deg, #c1482b 0%, #e05a38 100%)' }}>
-                      <Sparkles className="w-4 h-4 text-white flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold text-white leading-tight">Recommended Buyers</p>
                         <p className="text-[10px] text-white/80">Buyers already looking for this product</p>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "./components/ui/button";
-import { Mic, MicOff, Send, Volume2, VolumeX, Sparkles } from "lucide-react";
+import { Mic, MicOff, Send, Volume2, VolumeX } from "lucide-react";
 import { Badge } from "./components/ui/badge";
 import SEOHead from "@/components/SEOHead";
 
@@ -779,9 +779,6 @@ const MiloAI = () => {
                   <div className="relative mb-6 md:mb-8">
                     <div className="w-24 h-24 md:w-32 md:h-32 rounded-3xl bg-gradient-to-br from-primary/20 via-primary-glow/15 to-secondary/10 flex items-center justify-center backdrop-blur-xl border border-primary/30 shadow-2xl animate-float">
                       <span className="text-5xl md:text-6xl">🤖</span>
-                    </div>
-                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-green-400 rounded-full flex items-center justify-center shadow-lg animate-pulse">
-                      <Sparkles className="w-4 h-4 text-white" />
                     </div>
                   </div>
                   <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3">

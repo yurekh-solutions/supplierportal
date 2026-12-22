@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Sparkles, TrendingUp, Award, Loader, Users, DollarSign, Tag, Lightbulb, FileText, Settings, Package } from 'lucide-react';
+import { X, TrendingUp, Award, Loader, Users, DollarSign, Tag, Lightbulb, FileText, Settings, Package } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/pages/components/ui/dialog';
 import { Button } from '@/pages/components/ui/button';
 import { Badge } from '@/pages/components/ui/badge';
@@ -288,7 +288,6 @@ export default function ProductDetailModal({ product, open, onOpenChange, onEdit
               {/* AI Recommendations */}
               <div>
                 <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-primary" />
                   Intelligent Recommendations
                 </h3>
                 <AIRecommendationEngine product={product} />
@@ -298,7 +297,6 @@ export default function ProductDetailModal({ product, open, onOpenChange, onEdit
             <div className="space-y-4">
               <div className="glass-card border-2 border-primary/30 p-6 rounded-xl bg-gradient-to-br from-primary/5 to-secondary/5">
                 <div className="flex items-start gap-4">
-                  <Sparkles className="w-10 h-10 text-primary flex-shrink-0 mt-1" />
                   <div className="flex-1">
                     <h3 className="font-bold text-lg text-foreground mb-2">Unlock AI-Powered Insights</h3>
                     <p className="text-sm text-muted-foreground mb-4">Analyze this product with artificial intelligence to get:</p>
@@ -343,10 +341,7 @@ export default function ProductDetailModal({ product, open, onOpenChange, onEdit
                           Analyzing with AI... (2-3 seconds)
                         </>
                       ) : (
-                        <>
-                          <Sparkles className="w-5 h-5 mr-2" />
-                          Start AI Analysis
-                        </>
+                        <>Start AI Analysis</>
                       )}
                     </Button>
                   </div>

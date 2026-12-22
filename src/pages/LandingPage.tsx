@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supplierOpportunities } from './SupplierOpportunity';
 import { isPrerender } from '@/lib/leadEvents';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Menu, X, Package, FileCheck, Zap, Users, Phone, ShieldCheck, Mail, MapPin, Star, Sparkles, TrendingUp, Award, Globe, ChevronRight, Clock, BarChart3, Headphones, Truck, ShoppingCart, Target, Lock, MessageCircle, BadgeCheck, CheckCircle2, Percent, DollarSign, Boxes, TrendingDown, Lightbulb, Rocket, Network, Megaphone, LineChart, Building2, Handshake, Search, UserPlus, ShieldAlert, CircleDollarSign, Mic } from 'lucide-react';
+import { ArrowRight, Menu, X, Package, FileCheck, Zap, Users, Phone, ShieldCheck, Mail, MapPin, Star, TrendingUp, Award, Globe, ChevronRight, Clock, BarChart3, Headphones, Truck, ShoppingCart, Target, Lock, MessageCircle, BadgeCheck, CheckCircle2, Percent, DollarSign, Boxes, TrendingDown, Lightbulb, Rocket, Network, Megaphone, LineChart, Building2, Handshake, Search, UserPlus, ShieldAlert, CircleDollarSign, Mic } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
 import { Card } from '@/pages/components/ui/card';
 import LanguageSwitcher from './components/LanguageSwitcher';
@@ -509,7 +509,6 @@ const LandingPage = () => {
           {/* Badge */}
           <div className="hero-badge flex items-center justify-center mb-6 sm:mb-8">
             <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full glass-card border-2 border-primary/30 backdrop-blur-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
-              <Sparkles className="w-4 h-4 text-primary animate-pulse flex-shrink-0" />
               <span className="text-xs sm:text-sm font-semibold bg-gradient-to-r from-primary via-primary-glow to-secondary bg-clip-text text-transparent">
                 Supplier portal for businesses in India
               </span>
@@ -538,7 +537,6 @@ const LandingPage = () => {
               <span className="flex items-center gap-3">
                 <Mic className="w-6 h-6 animate-pulse" />
                 Voice AI Assistant
-                <Sparkles className="w-5 h-5" />
               </span>
             </Button>
             <Button
@@ -606,7 +604,6 @@ const LandingPage = () => {
       {/* Left: Content */}
       <div>
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-6">
-          <Sparkles className="w-4 h-4" />
           Why Join RitzYard
         </div>
 
@@ -676,7 +673,6 @@ const LandingPage = () => {
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-4">
-              <Sparkles className="w-4 h-4" />
               Platform Features
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4">

@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   Store, Building2, User, Mail, Phone, MapPin, FileText, Check, Eye, EyeOff, Trash2,
   ArrowLeft, ArrowRight, Lock, Upload, Image as ImageIcon, ChevronLeft, Loader2,
-  ShieldCheck, Sparkles, Clock, CheckCircle2,
+  ShieldCheck, Clock, CheckCircle2,
 } from 'lucide-react';
 import ritzyardLogo from "@/assets/RITZYARD3.svg";
 import { Button } from '@/pages/components/ui/button';
@@ -450,7 +450,6 @@ const SupplierOnboarding = () => {
           {/* Hero copy */}
           <div className="max-w-md">
             <div className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 text-[11px] font-semibold mb-4">
-              <Sparkles className="w-3 h-3 text-white" />
               For Suppliers
             </div>
             <h1 className="text-3xl xl:text-4xl font-semibold leading-[1.15] tracking-tight">
@@ -851,7 +850,7 @@ const SupplierOnboarding = () => {
                     </div>
 
                     <div>
-                      <FieldLabel icon={Sparkles} htmlFor="productsOffered">Products/Services Offered *</FieldLabel>
+                      <FieldLabel htmlFor="productsOffered">Products/Services Offered *</FieldLabel>
                       <Textarea
                         id="productsOffered"
                         name="productsOffered"

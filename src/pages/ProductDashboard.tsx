@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Edit, Trash2, Eye, Package, TrendingUp, LogOut, MessageSquare, CheckCircle, Settings, CreditCard, X, Search, BarChart3, PieChart, DollarSign, AlertCircle, Clock, ShoppingBag, Sparkles, TrendingDown, Activity, Zap, Target, Star } from 'lucide-react';
+import { Plus, Edit, Trash2, Eye, Package, TrendingUp, LogOut, MessageSquare, CheckCircle, Settings, CreditCard, X, Search, BarChart3, PieChart, DollarSign, AlertCircle, Clock, ShoppingBag, TrendingDown, Activity, Zap, Target, Star } from 'lucide-react';
 import ritzLogo from "@/assets/ritz.png";
 import { products as predefinedProducts } from '../data';
 import { Button } from '@/pages/components/ui/button';
@@ -2169,9 +2169,6 @@ Does this look good? Reply YES to save or NO to edit.`);
             {/* Header Section */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
               <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg flex-shrink-0">
-                  <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-                </div>
                 <div>
                   <h3 className=" text-gradient text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">Recommended by AI <span className="text-lg sm:text-xl text-yellow">✨</span></h3>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">AI-powered recommendations based on your product additions</p>
@@ -2238,9 +2235,6 @@ Does this look good? Reply YES to save or NO to edit.`);
               </div>
             ) : (
               <div className="text-center py-12 px-4 sm:px-6 rounded-2xl bg-white/10 dark:bg-white/5 border border-white/20">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="w-8 h-8 text-primary/50" />
-                </div>
                 <p className="text-muted-foreground font-medium text-sm sm:text-base">No products yet to get recommendations</p>
                 <p className="text-xs text-muted-foreground mt-2">Add your first product to receive AI-powered recommendations and insights</p>
               </div>

@@ -23,7 +23,6 @@ import {
   IndianRupee,
   Info,
   Phone,
-  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
 import {
@@ -657,7 +656,6 @@ const ProductInquiries = () => {
                         >
                           <Phone className="w-4 h-4" />
                           Open in WhatsApp
-                          <Sparkles className="w-3 h-3 ml-0.5" />
                         </a>
                       )}
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-gray-100 dark:bg-gray-800 rounded-md px-3 py-1.5">

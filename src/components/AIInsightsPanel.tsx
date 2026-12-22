@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Sparkles, TrendingUp, AlertCircle, Target, Zap, Award } from 'lucide-react';
+import { TrendingUp, AlertCircle, Target, Zap, Award } from 'lucide-react';
 
 interface AIInsights {
   demographics: {
@@ -82,9 +82,7 @@ export default function AIInsightsPanel({ supplierId }: Props) {
       <div className="glass-card border-2 border-white/30 p-6 rounded-2xl backdrop-blur-2xl mb-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5"></div>
         <div className="relative z-10 flex items-center justify-center h-40">
-          <div className="animate-spin">
-            <Sparkles className="w-8 h-8 text-primary" />
-          </div>
+          <div className="w-8 h-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
           <span className="ml-3 text-muted-foreground">Generating AI insights...</span>
         </div>
       </div>
@@ -100,10 +98,7 @@ export default function AIInsightsPanel({ supplierId }: Props) {
       {/* Demographics Card */}
       <div className="glass-card border-2 border-primary/30 p-6 rounded-2xl backdrop-blur-2xl relative overflow-hidden bg-gradient-to-br from-primary/10 via-transparent to-secondary/10">
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
+          <div className="mb-4">
             <h3 className="font-bold text-lg text-foreground">AI Business Profile</h3>
           </div>
 

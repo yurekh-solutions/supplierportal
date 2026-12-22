@@ -1,5 +1,5 @@
  import { useState, useEffect } from 'react';
-import { TrendingUp, Target, Zap, ArrowRight, Sparkles, Loader } from 'lucide-react';
+import { TrendingUp, Target, Zap, ArrowRight, Loader } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
 import { Badge } from '@/pages/components/ui/badge';
 
@@ -75,7 +75,6 @@ export default function AIRecommendationEngine({ product, onSelectProduct }: Pro
     return (
       <div className="glass-card border-2 border-yellow-200/50 bg-yellow-50/50 dark:bg-yellow-900/20 p-6 rounded-xl">
         <div className="flex items-center gap-2 mb-2">
-          <Sparkles className="w-4 h-4 text-yellow-600" />
           <h3 className="font-semibold text-yellow-900 dark:text-yellow-200">No Recommendations Yet</h3>
         </div>
         <p className="text-sm text-yellow-800 dark:text-yellow-300">
@@ -153,7 +152,6 @@ export default function AIRecommendationEngine({ product, onSelectProduct }: Pro
       {recommendations.improvements.length > 0 && (
         <div className="glass-card border-2 border-amber-200/50 bg-gradient-to-br from-amber-50/50 to-orange-50/50 dark:from-amber-900/20 dark:to-orange-900/20 p-5 rounded-xl">
           <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <h4 className="font-bold text-amber-900 dark:text-amber-200">Suggested Improvements</h4>
           </div>
           <ul className="space-y-2">

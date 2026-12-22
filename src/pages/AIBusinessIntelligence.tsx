@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/pages/components/ui/tabs';
-import { Brain, TrendingUp, Target, Search, BarChart3, Sparkles } from 'lucide-react';
+import { Brain, TrendingUp, Target, Search, BarChart3 } from 'lucide-react';
 import AIInsightsPanel from '@/components/AIInsightsPanel';
 import SmartProductSearch from '@/components/SmartProductSearch';
 import LeadScoringDashboard from '@/components/LeadScoringDashboard';
@@ -46,8 +46,7 @@ export default function AIBusinessIntelligence() {
         <Tabs defaultValue="insights" className="w-full">
           <TabsList className="grid w-full grid-cols-5 lg:w-max mb-6 glass-card border-2 border-white/20 p-1 rounded-xl">
             <TabsTrigger value="insights" className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4" />
-              <span className="hidden sm:inline">Insights</span>
+              <span>Insights</span>
             </TabsTrigger>
             <TabsTrigger value="search" className="flex items-center gap-2">
               <Search className="w-4 h-4" />
@@ -71,7 +70,6 @@ export default function AIBusinessIntelligence() {
           <TabsContent value="insights" className="space-y-6">
             <div className="glass-card border-2 border-primary/30 p-6 rounded-2xl bg-gradient-to-br from-primary/5 to-secondary/5">
               <div className="flex items-center gap-3 mb-2">
-                <Sparkles className="w-6 h-6 text-primary" />
                 <h2 className="text-2xl font-bold text-foreground">
                   Your AI-Powered Business Profile
                 </h2>
