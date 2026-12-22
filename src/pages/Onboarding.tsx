@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Store, Building2, User, Mail, Phone, MapPin, FileText, Check, Eye, EyeOff, Trash2, ArrowLeft, LogIn, Sparkles, CheckCircle, Upload, Image as ImageIcon, Lock } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import {
+  Store, Building2, User, Mail, Phone, MapPin, FileText, Check, Eye, EyeOff, Trash2,
+  ArrowLeft, ArrowRight, Lock, Upload, Image as ImageIcon, ChevronLeft, Loader2,
+  ShieldCheck, Sparkles, Clock, CheckCircle2,
+} from 'lucide-react';
 import ritzyardLogo from "@/assets/RITZYARD3.svg";
 import { Button } from '@/pages/components/ui/button';
 import { Input } from '@/pages/components/ui/input';
-import { Label } from '@/pages/components/ui/label';
 import { Textarea } from '@/pages/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -54,6 +57,14 @@ const waitForApiReady = async (): Promise<boolean> => {
     await new Promise(resolve => setTimeout(resolve, Math.max(0, Math.min(2000, deadline - Date.now()))));
   }
 };
+
+const inputClass = "h-11 rounded-xl border-gray-200 bg-white focus:border-primary focus:ring-primary/20";
+
+const FieldLabel = ({ icon: Icon, htmlFor, children }: { icon?: any; htmlFor?: string; children: React.ReactNode }) => (
+  <label htmlFor={htmlFor} className="text-xs font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
+    {Icon && <Icon className="w-3.5 h-3.5 text-primary" />} {children}
+  </label>
+);
 
 const SupplierOnboarding = () => {
   const navigate = useNavigate();
@@ -138,7 +149,7 @@ const SupplierOnboarding = () => {
       if (!formData.contactPerson) missingFields.push('Contact Person');
       
       toast({
-        title: '⚠️ Step 1 Incomplete',
+        title: 'Step 1 incomplete',
         description: `Please go back to Step 1 and fill: ${missingFields.join(', ')}`,
         variant: 'destructive',
         duration: 6000,
@@ -162,7 +173,7 @@ const SupplierOnboarding = () => {
         : 'Confirm Password';
       
       toast({
-        title: '⚠️ Password Required',
+        title: 'Password required',
         description: `Please go back to Step 1 and enter ${issue}`,
         variant: 'destructive',
         duration: 6000,
@@ -175,7 +186,7 @@ const SupplierOnboarding = () => {
     if (formData.password.length < 6) {
       console.error('❌ Password too short:', formData.password.length);
       toast({
-        title: '⚠️ Password Too Short',
+        title: 'Password too short',
         description: `Password must be at least 6 characters (current: ${formData.password.length})`,
         variant: 'destructive',
         duration: 6000,
@@ -188,7 +199,7 @@ const SupplierOnboarding = () => {
     if (formData.password !== formData.confirmPassword) {
       console.error('❌ Passwords do not match');
       toast({
-        title: '⚠️ Passwords Don\'t Match',
+        title: 'Passwords don\'t match',
         description: 'Please go back to Step 1 and ensure both password fields match',
         variant: 'destructive',
         duration: 6000,
@@ -212,7 +223,7 @@ const SupplierOnboarding = () => {
       if (!formData.yearsInBusiness) missingFields.push('Years in Business');
       
       toast({
-        title: '⚠️ Step 2 Incomplete',
+        title: 'Step 2 incomplete',
         description: `Please go back to Step 2 and fill: ${missingFields.join(', ')}`,
         variant: 'destructive',
         duration: 6000,
@@ -225,7 +236,7 @@ const SupplierOnboarding = () => {
     if (!files.pan) {
       console.error('❌ Step 3 validation failed: PAN Card missing');
       toast({
-        title: '⚠️ Document Required',
+        title: 'Document required',
         description: 'Please upload your PAN Card (Required)',
         variant: 'destructive',
         duration: 6000,
@@ -237,7 +248,7 @@ const SupplierOnboarding = () => {
     if (!files.bankProof) {
       console.error('❌ Step 3 validation failed: Bank Proof missing');
       toast({
-        title: '⚠️ Document Required',
+        title: 'Document required',
         description: 'Please upload your Bank Proof (Required)',
         variant: 'destructive',
         duration: 6000,
@@ -304,7 +315,7 @@ const SupplierOnboarding = () => {
         console.log('📧 Redirecting to status page with email:', formData.email);
         
         toast({
-          title: '🎉 Application Submitted!',
+          title: 'Application submitted',
           description: 'Your application is pending admin review. Redirecting to status page...',
           duration: 3000,
         });
@@ -338,162 +349,235 @@ const SupplierOnboarding = () => {
   const steps = [
     { number: 1, title: 'Company Info', icon: Building2 },
     { number: 2, title: 'Business Details', icon: FileText },
-    { number: 3, title: 'Documents', icon: CheckCircle },
+    { number: 3, title: 'Documents', icon: ShieldCheck },
   ];
 
+  const DocumentCard = ({
+    id, title, badge, badgeClass, fileKey, required,
+  }: {
+    id: string; title: string; badge: string; badgeClass: string;
+    fileKey: 'pan' | 'aadhaar' | 'bankProof' | 'gst'; required?: boolean;
+  }) => {
+    const file = files[fileKey];
+    return (
+      <div className={`rounded-xl border p-4 transition-colors ${required ? 'border-primary/25 bg-primary/[0.02]' : 'border-gray-200 bg-white'}`}>
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+            <FileText className="w-5 h-5 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-2">
+              <label htmlFor={id} className="text-xs font-semibold text-gray-700">
+                {title}
+              </label>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${badgeClass}`}>{badge}</span>
+            </div>
+            {!file ? (
+              <Input
+                id={id}
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                onChange={(e) => handleFileChange(e, fileKey)}
+                required={required}
+                className="h-11 rounded-xl border-gray-200 bg-white cursor-pointer text-[13px] file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:border-primary/40"
+              />
+            ) : (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="text-[13px] text-emerald-800 font-medium truncate">{file.name}</span>
+                  </div>
+                  <div className="flex gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => window.open(URL.createObjectURL(file), '_blank')}
+                      className="p-1.5 rounded-lg hover:bg-white transition-colors"
+                      title="View document"
+                    >
+                      <Eye className="w-4 h-4 text-gray-600" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFiles(prev => ({ ...prev, [fileKey]: null }))}
+                      className="p-1.5 rounded-lg hover:bg-white transition-colors"
+                      title="Remove document"
+                    >
+                      <Trash2 className="w-4 h-4 text-red-600" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-[#f3f0ec] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen flex bg-[hsl(var(--background))]">
       <SEOHead
         title="Construction Material Supplier Registration | RitzYard"
         description="Apply to supply construction materials through RitzYard. Submit company information, business details and supporting documents for review."
         canonicalUrl="https://ritzyardseller.com/onboarding"
       />
-      {/* Animated Background - Match Login Page */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/10"></div>
-        <div className="absolute top-20 left-10 w-96 h-96 bg-gradient-to-br from-primary/30 to-primary-glow/20 rounded-full blur-3xl opacity-60 animate-float"></div>
-        <div className="absolute top-40 right-20 w-[500px] h-[500px] bg-gradient-to-br from-secondary/25 to-primary/15 rounded-full blur-3xl opacity-50 animate-float" style={{animationDelay: '2s'}}></div>
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-gradient-to-br from-primary-glow/30 to-secondary/20 rounded-full blur-3xl opacity-40 animate-float" style={{animationDelay: '4s'}}></div>
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
-      </div>
 
-      <div className="w-full max-w-5xl relative z-10">
-        <div className="grid lg:grid-cols-2 gap-8 items-start">
-          {/* Left Side - Branding & Steps */}
-          <div className="hidden lg:block space-y-6 sticky top-8">
-            {/* Logo & Brand */}
-            <div className="glass-card border-2 border-white/30 p-8 rounded-3xl backdrop-blur-2xl">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-xl overflow-hidden">
-                  <img src={ritzyardLogo} alt="ritzyard logo" className="w-full h-full object-cover" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-3xl font-bold leading-tight notranslate">
-                    <span className="text-primary">r</span>
-                    <span className="text-[#452a21]">itz </span>
-                    <span className="text-[#452a21]">yard</span>
-                  </span>
-                  <span className="text-sm font-medium text-[#452a21] notranslate">
-                    Where Value Meets Velocity
-                  </span>
-                </div>
-              </div>
-              <p className="text-lg text-foreground leading-relaxed">
-                Join our supplier network in 3 easy steps and start growing your business with us!
-              </p>
-            </div>
+      {/* Left panel: brand + steps (desktop) */}
+      <aside
+        className="relative hidden lg:flex flex-col justify-between p-8 xl:p-10 overflow-hidden text-white lg:w-[460px] xl:w-[520px] shrink-0 lg:sticky lg:top-0 lg:h-screen"
+        style={{ background: 'linear-gradient(140deg, #c15738 0%, #a8421f 55%, #5c2d23 100%)' }}
+      >
+        <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full opacity-20 blur-3xl"
+             style={{ background: 'radial-gradient(circle, #f8d3b8 0%, transparent 70%)' }} />
+        <div className="absolute -bottom-24 -left-12 w-96 h-96 rounded-full opacity-15 blur-3xl"
+             style={{ background: 'radial-gradient(circle, #f8d3b8 0%, transparent 70%)' }} />
+        <div className="absolute inset-0 opacity-[0.06]"
+             style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '32px 32px' }} />
 
-            {/* Steps Progress */}
-            <div className="glass-card border-2 border-white/30 p-8 rounded-3xl backdrop-blur-2xl">
-              <h3 className="text-xl font-bold text-foreground mb-6">Application Steps</h3>
-              <div className="space-y-4">
-                {steps.map((stepItem, index) => (
-                  <div key={stepItem.number} className="relative">
-                    <div className={`flex items-center gap-4 p-4 rounded-xl transition-all duration-300 ${
-                      step === stepItem.number 
-                        ? 'bg-gradient-to-r from-primary/20 to-secondary/20 border-2 border-primary/50' 
-                        : step > stepItem.number
-                        ? 'bg-green-50/50 border-2 border-green-200/50'
-                        : 'bg-background/30 border-2 border-border/30'
-                    }`}>
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
-                        step === stepItem.number
-                          ? 'bg-gradient-to-br from-primary to-secondary shadow-lg'
-                          : step > stepItem.number
-                          ? 'bg-green-500'
-                          : 'bg-muted'
-                      }`}>
-                        {step > stepItem.number ? (
-                          <Check className="w-6 h-6 text-white" />
-                        ) : (
-                          <stepItem.icon className={`w-6 h-6 ${step === stepItem.number ? 'text-white' : 'text-muted-foreground'}`} />
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <p className={`text-sm font-semibold ${step >= stepItem.number ? 'text-foreground' : 'text-muted-foreground'}`}>
-                          Step {stepItem.number}
-                        </p>
-                        <p className={`text-base font-bold ${step === stepItem.number ? 'text-primary' : 'text-foreground'}`}>
-                          {stepItem.title}
-                        </p>
-                      </div>
-                    </div>
-                    {index < steps.length - 1 && (
-                      <div className={`absolute left-10 top-full w-0.5 h-4 ${
-                        step > stepItem.number ? 'bg-green-500' : 'bg-border'
-                      }`}></div>
-                    )}
-                  </div>
-                ))}
-              </div>
+        <div className="relative z-10">
+          {/* Brand */}
+          <button type="button" onClick={() => navigate('/')} className="inline-flex items-center gap-3 mb-7 text-left">
+            <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center overflow-hidden shadow-lg">
+              <img src={ritzyardLogo} alt="RitzYard" className="w-full h-full object-cover" />
             </div>
+            <div>
+              <p className="text-xl font-semibold leading-none tracking-tight">RitzYard</p>
+              <p className="text-[11px] text-white/70 mt-1 tracking-wide font-normal">Where Value Meets Velocity</p>
+            </div>
+          </button>
 
-            {/* Already a Supplier CTA */}
-            <div className="glass-card border-2 border-primary/30 p-8 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-primary/5 to-secondary/5 hover:shadow-2xl transition-all duration-300 group cursor-pointer" onClick={() => navigate('/login')}>
-              <div className="flex items-start gap-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                  <LogIn className="w-7 h-7 text-white" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                    Already a Supplier?
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Access your dashboard to manage products and orders
-                  </p>
-                  <Button className="w-full bg-gradient-to-r from-primary to-secondary text-white hover:shadow-xl group-hover:scale-105 transition-all">
-                    Login to Dashboard →
-                  </Button>
-                </div>
-              </div>
+          {/* Hero copy */}
+          <div className="max-w-md">
+            <div className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 text-[11px] font-semibold mb-4">
+              <Sparkles className="w-3 h-3 text-white" />
+              For Suppliers
             </div>
+            <h1 className="text-3xl xl:text-4xl font-semibold leading-[1.15] tracking-tight">
+              Supply projects.<br />
+              <span className="text-white/95">Grow your business.</span>
+            </h1>
+            <p className="text-white/80 text-sm mt-3 leading-relaxed">
+              Apply in three steps. Once approved, list your products and respond to buyer inquiries.
+            </p>
           </div>
 
-          {/* Right Side - Form */}
-          <div className="glass-card border-2 border-white/30 shadow-2xl rounded-3xl overflow-hidden backdrop-blur-2xl">
-            <div className="bg-gradient-to-r from-primary/10 via-primary-glow/10 to-secondary/10 border-b border-white/20 p-8">
-              <div className="flex justify-center mb-4">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary via-primary-glow to-secondary flex items-center justify-center shadow-xl animate-glow-pulse">
-                  <Store className="w-10 h-10 text-white" />
-                </div>
+          {/* Steps */}
+          <div className="mt-7 max-w-md">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70 mb-2.5">Application steps</p>
+            <ol className="space-y-2">
+              {steps.map((stepItem) => {
+                const active = step === stepItem.number;
+                const done = step > stepItem.number;
+                return (
+                  <li
+                    key={stepItem.number}
+                    className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors ${
+                      active ? 'bg-white/15 border-white/30' : 'bg-white/[0.06] border-white/10'
+                    }`}
+                  >
+                    <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
+                      active || done ? 'bg-white text-[#a8421f]' : 'bg-white/10 border border-white/20 text-white/70'
+                    }`}>
+                      {done ? <Check className="w-3.5 h-3.5" /> : stepItem.number}
+                    </span>
+                    <div>
+                      <p className={`text-[10px] uppercase tracking-wider ${active || done ? 'text-white/70' : 'text-white/50'}`}>
+                        Step {stepItem.number}
+                      </p>
+                      <p className={`text-sm font-semibold ${active || done ? 'text-white' : 'text-white/70'}`}>
+                        {stepItem.title}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-6 max-w-md">
+          <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3.5">
+            <p className="text-[13px] font-semibold text-white">Already a supplier?</p>
+            <p className="text-[12px] text-white/80 leading-relaxed mt-1">
+              Sign in to manage your products, inquiries and orders.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white text-[#8a3418] px-4 py-2 text-[13px] font-semibold hover:bg-white/90 transition-colors"
+            >
+              Sign in to dashboard
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Form side */}
+      <div className="flex-1 flex flex-col min-h-screen">
+        {/* Mobile brand bar */}
+        <div className="lg:hidden px-5 pt-6 pb-2 flex items-center justify-between">
+          <Link to="/" className="inline-flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-md overflow-hidden"
+                 style={{ background: 'linear-gradient(135deg, #c15738, #a8421f)' }}>
+              <img src={ritzyardLogo} alt="RitzYard" className="w-full h-full object-cover" />
+            </div>
+            <div>
+              <p className="text-lg font-semibold leading-none tracking-tight">RitzYard</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Where Value Meets Velocity</p>
+            </div>
+          </Link>
+          <Link to="/" className="text-xs font-medium text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors">
+            <ChevronLeft className="w-3.5 h-3.5" /> Home
+          </Link>
+        </div>
+
+        <div className="flex-1 px-4 sm:px-6 lg:px-10 py-6 lg:py-10">
+          <div className="w-full max-w-xl mx-auto animate-slide-up">
+            {/* Header */}
+            <div className="text-center mb-6">
+              <div className="hidden lg:inline-flex items-center gap-1.5 bg-primary/10 border border-primary/20 rounded-full px-3 py-1 text-[11px] font-semibold text-primary mb-2.5">
+                <Store className="w-3.5 h-3.5" /> Supplier Onboarding
               </div>
-              <h2 className="text-2xl font-bold text-center text-foreground mb-2">
-                Supplier Onboarding
+              <h2 className="text-2xl sm:text-[26px] font-semibold text-gray-900 tracking-tight">
+                Create your supplier account
               </h2>
-              <p className="text-center text-muted-foreground text-sm">
-                Step {step} of 3 - {steps[step - 1].title}
+              <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed">
+                Step {step} of 3 — {steps[step - 1].title}
               </p>
             </div>
 
-            <div className="p-8 max-h-[600px] overflow-y-auto scrollbar-hide">
-              {/* Step 1: Company Information */}
-              {step === 1 && (
-                <div className="space-y-6 animate-fade-in">
-                  <div className="space-y-2">
-                    <Label htmlFor="companyName" className="text-foreground font-semibold">Company Name *</Label>
-                    <div className="relative group">
-                      <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                        <Building2 className="w-6 h-6 text-white drop-shadow-md" />
-                      </div>
+            {/* Card */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+              {/* Progress bar */}
+              <div className="h-1 bg-gray-100">
+                <div
+                  className="h-full bg-primary rounded-r-full transition-all duration-300"
+                  style={{ width: `${(step / 3) * 100}%` }}
+                />
+              </div>
+
+              <div className="p-5 sm:p-6 lg:p-7">
+                {/* Step 1: Company Information */}
+                {step === 1 && (
+                  <div className="space-y-5 animate-fade-in">
+                    <div>
+                      <FieldLabel icon={Building2} htmlFor="companyName">Company Name *</FieldLabel>
                       <Input
                         id="companyName"
                         name="companyName"
                         value={formData.companyName}
                         onChange={handleInputChange}
                         placeholder="Enter your company name"
-                        className="pl-16 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
+                        className={inputClass}
                         required
                       />
                     </div>
-                  </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="email" className="text-foreground font-semibold">Email *</Label>
-                      <div className="relative group">
-                        <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                          <Mail className="w-6 h-6 text-white drop-shadow-md" />
-                        </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <FieldLabel icon={Mail} htmlFor="email">Email *</FieldLabel>
                         <Input
                           id="email"
                           name="email"
@@ -501,644 +585,424 @@ const SupplierOnboarding = () => {
                           value={formData.email}
                           onChange={handleInputChange}
                           placeholder="company@example.com"
-                          className="pl-16 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
+                          className={inputClass}
                           required
+                          autoComplete="email"
                         />
                       </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-foreground font-semibold">Phone *</Label>
-                      <div className="relative group">
-                        <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                          <Phone className="w-6 h-6 text-white drop-shadow-md" />
-                        </div>
+                      <div>
+                        <FieldLabel icon={Phone} htmlFor="phone">Phone *</FieldLabel>
                         <Input
                           id="phone"
                           name="phone"
                           value={formData.phone}
                           onChange={handleInputChange}
                           placeholder="+91 XXXXXXXXXX"
-                          className="pl-16 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
+                          className={inputClass}
                           required
+                          autoComplete="tel"
                         />
                       </div>
                     </div>
-                  </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="contactPerson" className="text-foreground font-semibold">Contact Person *</Label>
-                    <div className="relative group">
-                      <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                        <User className="w-6 h-6 text-white drop-shadow-md" />
-                      </div>
+                    <div>
+                      <FieldLabel icon={User} htmlFor="contactPerson">Contact Person *</FieldLabel>
                       <Input
                         id="contactPerson"
                         name="contactPerson"
                         value={formData.contactPerson}
                         onChange={handleInputChange}
                         placeholder="Full name of contact person"
-                        className="pl-16 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
+                        className={inputClass}
                         required
                       />
                     </div>
-                  </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="businessType" className="text-foreground font-semibold">Business Type *</Label>
-                    <Select
-                      value={formData.businessType}
-                      onValueChange={(value) => setFormData(prev => ({ ...prev, businessType: value }))}
-                    >
-                      <SelectTrigger className="h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="business">Business/Company</SelectItem>
-                        <SelectItem value="individual">Individual</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Password Fields */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="password" className="text-foreground font-semibold">Password *</Label>
-                      <div className="relative group">
-                        <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                          <Lock className="w-6 h-6 text-white drop-shadow-md" />
-                        </div>
-                        <Input
-                          id="password"
-                          name="password"
-                          type={showPassword ? "text" : "password"}
-                          value={formData.password}
-                          onChange={handleInputChange}
-                          placeholder="Enter password (min 6 characters)"
-                          className="pl-16 pr-12 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                          required
-                          minLength={6}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors p-2 rounded-lg hover:bg-primary/10"
+                    <div>
+                      <FieldLabel icon={Store} htmlFor="businessType">Business Type *</FieldLabel>
+                      <Select
+                        value={formData.businessType}
+                        onValueChange={(value) => setFormData(prev => ({ ...prev, businessType: value }))}
+                      >
+                        <SelectTrigger
+                          id="businessType"
+                          className="h-11 rounded-xl border-gray-200 bg-white focus:border-primary focus:ring-primary/20"
                         >
-                          {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                        </button>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="business">Business/Company</SelectItem>
+                          <SelectItem value="individual">Individual</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Password Fields */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <FieldLabel icon={Lock} htmlFor="password">Password *</FieldLabel>
+                        <div className="relative">
+                          <Input
+                            id="password"
+                            name="password"
+                            type={showPassword ? "text" : "password"}
+                            value={formData.password}
+                            onChange={handleInputChange}
+                            placeholder="Minimum 6 characters"
+                            className={`${inputClass} pr-10`}
+                            required
+                            minLength={6}
+                            autoComplete="new-password"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                      </div>
+                      <div>
+                        <FieldLabel icon={Lock} htmlFor="confirmPassword">Confirm Password *</FieldLabel>
+                        <div className="relative">
+                          <Input
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            type={showConfirmPassword ? "text" : "password"}
+                            value={formData.confirmPassword}
+                            onChange={handleInputChange}
+                            placeholder="Re-enter password"
+                            className={`${inputClass} pr-10`}
+                            required
+                            minLength={6}
+                            autoComplete="new-password"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                            aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                          >
+                            {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="confirmPassword" className="text-foreground font-semibold">Confirm Password *</Label>
-                      <div className="relative group">
-                        <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                          <Lock className="w-6 h-6 text-white drop-shadow-md" />
-                        </div>
-                        <Input
-                          id="confirmPassword"
-                          name="confirmPassword"
-                          type={showConfirmPassword ? "text" : "password"}
-                          value={formData.confirmPassword}
-                          onChange={handleInputChange}
-                          placeholder="Re-enter password"
-                          className="pl-16 pr-12 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                          required
-                          minLength={6}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors p-2 rounded-lg hover:bg-primary/10"
-                        >
-                          {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
 
-                  {/* Company Logo - Optional */}
-                  <div className="space-y-2">
-                    <Label className="text-foreground font-semibold flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4" />
-                      Company Logo (Optional)
-                    </Label>
-                    <p className="text-xs text-muted-foreground">Upload JPG, PNG, or WebP (Max 5MB) - Stored on Cloudinary</p>
-                    {!files.logo ? (
-                      <div className="relative border-2 border-dashed border-primary/30 rounded-lg p-6 hover:border-primary/60 transition-colors bg-primary/5 cursor-pointer group">
-                        <input
-                          type="file"
-                          accept=".jpg,.jpeg,.png,.webp"
-                          onChange={(e) => handleFileChange(e, 'logo')}
-                          className="absolute inset-0 opacity-0 cursor-pointer"
-                        />
-                        <div className="flex flex-col items-center justify-center gap-3">
-                          <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center group-hover:shadow-lg transition-all">
-                            <Upload className="w-6 h-6 text-white" />
-                          </div>
-                          <div className="text-center">
-                            <p className="font-semibold text-foreground">Click to upload logo</p>
-                            <p className="text-xs text-muted-foreground">or drag and drop</p>
+                    {/* Company Logo - Optional */}
+                    <div>
+                      <FieldLabel icon={ImageIcon}>Company Logo (Optional)</FieldLabel>
+                      <p className="text-[11px] text-muted-foreground -mt-0.5 mb-2">JPG, PNG or WebP · up to 5MB</p>
+                      {!files.logo ? (
+                        <div className="relative rounded-xl border border-dashed border-gray-300 bg-gray-50/60 px-4 py-5 hover:border-primary/50 hover:bg-primary/[0.03] transition-colors cursor-pointer group">
+                          <input
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.webp"
+                            onChange={(e) => handleFileChange(e, 'logo')}
+                            className="absolute inset-0 opacity-0 cursor-pointer"
+                          />
+                          <div className="flex items-center justify-center gap-3">
+                            <span className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                              <Upload className="w-4 h-4" />
+                            </span>
+                            <div className="text-left">
+                              <p className="text-sm font-semibold text-gray-800">Click to upload logo</p>
+                              <p className="text-[11px] text-muted-foreground">or drag and drop</p>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ) : (
-                      <div className="bg-green-50 border-2 border-green-200 rounded-lg p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-3 flex-1">
-                            <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                              {files.logo && (
+                      ) : (
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              <div className="w-12 h-12 rounded-lg bg-white border border-gray-200 flex items-center justify-center shrink-0 overflow-hidden">
                                 <img
                                   src={URL.createObjectURL(files.logo)}
                                   alt="Logo preview"
                                   className="w-full h-full object-cover"
                                 />
-                              )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-semibold text-gray-800 truncate">{files.logo.name}</p>
+                                <p className="text-[11px] text-muted-foreground">
+                                  {(files.logo.size / 1024 / 1024).toFixed(2)} MB · Ready
+                                </p>
+                              </div>
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-sm font-semibold text-foreground truncate">{files.logo.name}</p>
-                              <p className="text-xs text-muted-foreground">{(files.logo.size / 1024 / 1024).toFixed(2)} MB</p>
-                              <p className="text-xs text-green-600 font-medium mt-1">✓ Ready to upload to Cloudinary</p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setFiles(prev => ({ ...prev, logo: null }))}
-                            className="p-2 hover:bg-red-100 rounded-lg transition-colors flex-shrink-0"
-                            title="Remove logo"
-                          >
-                            <Trash2 className="w-4 h-4 text-red-600" />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-3">
-                    <Label className="text-foreground font-semibold">Address *</Label>
-                    <div className="relative group">
-                      <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                        <MapPin className="w-6 h-6 text-white drop-shadow-md" />
-                      </div>
-                      <Input
-                        name="street"
-                        value={formData.address.street}
-                        onChange={handleAddressChange}
-                        placeholder="Street Address"
-                        className="pl-16 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                        required
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Input
-                        name="city"
-                        value={formData.address.city}
-                        onChange={handleAddressChange}
-                        placeholder="City"
-                        className="h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                        required
-                      />
-                      <Input
-                        name="state"
-                        value={formData.address.state}
-                        onChange={handleAddressChange}
-                        placeholder="State"
-                        className="h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                        required
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Input
-                        name="pincode"
-                        value={formData.address.pincode}
-                        onChange={handleAddressChange}
-                        placeholder="Pincode"
-                        className="h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                        required
-                      />
-                      <Input
-                        name="country"
-                        value={formData.address.country}
-                        onChange={handleAddressChange}
-                        placeholder="Country"
-                        className="h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  {/* Terms and Conditions */}
-                  <div className="glass-card border-2 border-primary/20 rounded-xl p-5 backdrop-blur-xl bg-primary/5">
-                    <div className="flex items-start gap-3">
-                      <input
-                        type="checkbox"
-                        id="terms"
-                        checked={termsAccepted}
-                        onChange={(e) => setTermsAccepted(e.target.checked)}
-                        className="w-5 h-5 mt-0.5 text-primary border-border rounded focus:ring-primary cursor-pointer"
-                        required
-                      />
-                      <label htmlFor="terms" className="text-sm text-foreground cursor-pointer">
-                        I agree to the{' '}
-                        <a
-                          href="/terms-of-service"
-                          target="_blank"
-                          className="text-primary font-semibold hover:underline"
-                        >
-                          Terms and Conditions
-                        </a>
-                        {' '}and{' '}
-                        <a
-                          href="/privacy-policy"
-                          target="_blank"
-                          className="text-primary font-semibold hover:underline"
-                        >
-                          Privacy Policy
-                        </a>
-                        . I confirm that all information provided is accurate and complete.
-                      </label>
-                    </div>
-                    {!termsAccepted && (
-                      <p className="text-xs text-muted-foreground mt-2 ml-8">
-                        * You must accept the terms and conditions to proceed
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Step 2: Business Details */}
-              {step === 2 && (
-                <div className="space-y-6 animate-fade-in">
-                  <div className="space-y-2">
-                    <Label htmlFor="businessDescription" className="text-foreground font-semibold">Business Description *</Label>
-                    <Textarea
-                      id="businessDescription"
-                      name="businessDescription"
-                      value={formData.businessDescription}
-                      onChange={handleInputChange}
-                      placeholder="Describe your business and what you offer..."
-                      rows={5}
-                      className="border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg resize-none"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="productsOffered" className="text-foreground font-semibold">Products/Services Offered *</Label>
-                    <Textarea
-                      id="productsOffered"
-                      name="productsOffered"
-                      value={formData.productsOffered}
-                      onChange={handleInputChange}
-                      placeholder="Enter products separated by commas (e.g., Steel, Cement, Wood)"
-                      rows={3}
-                      className="border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg resize-none"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="yearsInBusiness" className="text-foreground font-semibold">Years in Business *</Label>
-                    <Input
-                      id="yearsInBusiness"
-                      name="yearsInBusiness"
-                      type="number"
-                      min="0"
-                      value={formData.yearsInBusiness}
-                      onChange={handleInputChange}
-                      placeholder="0"
-                      className="h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                      required
-                    />
-                  </div>
-
-                  <div className="glass-card border-2 border-blue-200/50 rounded-xl p-5 backdrop-blur-xl bg-blue-50/30">
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Sparkles className="w-4 h-4 text-blue-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-blue-900 mb-1">Next Step</p>
-                        <p className="text-xs text-blue-800 leading-relaxed">
-                          After this, you'll need to upload required documents for verification.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 3: Document Upload */}
-              {step === 3 && (
-                <div className="space-y-4 animate-fade-in">
-                  <div className="glass-card border-2 border-blue-200/50 rounded-xl p-4 backdrop-blur-xl bg-blue-50/30">
-                    <p className="text-sm text-blue-900 font-medium">
-                      📄 Upload required documents (PDF, JPG, PNG, DOC - Max 5MB each)
-                    </p>
-                  </div>
-
-                  {/* PAN Card - Required */}
-                  <div className="glass-card border-2 border-primary/30 rounded-xl p-4 bg-white/50 hover:shadow-lg transition-all backdrop-blur-sm">
-                    <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0 shadow-md">
-                        <FileText className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Label htmlFor="pan" className="font-semibold text-foreground">
-                            PAN Card
-                          </Label>
-                          <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-medium">Required</span>
-                        </div>
-                      {!files.pan ? (
-                        <div className="relative">
-                          <Input
-                            id="pan"
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                            onChange={(e) => handleFileChange(e, 'pan')}
-                            className="cursor-pointer"
-                            required
-                          />
-                        </div>
-                      ) : (
-                        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0 flex-1">
-                              <Check className="w-4 h-4 text-green-600 flex-shrink-0" />
-                              <span className="text-sm text-green-700 font-medium truncate">{files.pan.name}</span>
-                            </div>
-                            <div className="flex gap-2 flex-shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => window.open(URL.createObjectURL(files.pan!), '_blank')}
-                                className="p-1.5 hover:bg-blue-100 rounded-lg transition-colors"
-                                title="View document"
-                              >
-                                <Eye className="w-4 h-4 text-blue-600" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setFiles(prev => ({ ...prev, pan: null }))}
-                                className="p-1.5 hover:bg-red-100 rounded-lg transition-colors"
-                                title="Delete document"
-                              >
-                                <Trash2 className="w-4 h-4 text-red-600" />
-                              </button>
-                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setFiles(prev => ({ ...prev, logo: null }))}
+                              className="p-2 rounded-lg hover:bg-red-50 transition-colors shrink-0"
+                              title="Remove logo"
+                            >
+                              <Trash2 className="w-4 h-4 text-red-600" />
+                            </button>
                           </div>
                         </div>
                       )}
                     </div>
-                  </div>
-                </div>
 
-                  {/* Aadhaar Card - Optional */}
-                  <div className="glass-card border-2 border-white/30 rounded-xl p-4 bg-white/50 hover:shadow-lg transition-all backdrop-blur-sm">
-                    <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0 shadow-md">
-                        <FileText className="w-6 h-6 text-white" />
+                    {/* Address */}
+                    <div className="space-y-3">
+                      <FieldLabel icon={MapPin}>Address *</FieldLabel>
+                      <Input
+                        name="street"
+                        value={formData.address.street}
+                        onChange={handleAddressChange}
+                        placeholder="Street address"
+                        className={inputClass}
+                        required
+                      />
+                      <div className="grid grid-cols-2 gap-3">
+                        <Input
+                          name="city"
+                          value={formData.address.city}
+                          onChange={handleAddressChange}
+                          placeholder="City"
+                          className={inputClass}
+                          required
+                        />
+                        <Input
+                          name="state"
+                          value={formData.address.state}
+                          onChange={handleAddressChange}
+                          placeholder="State"
+                          className={inputClass}
+                          required
+                        />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Label htmlFor="aadhaar" className="font-semibold text-foreground">
-                            Aadhaar Card
-                          </Label>
-                          <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-medium">Optional</span>
-                        </div>
-                        {!files.aadhaar ? (
-                          <Input
-                            id="aadhaar"
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                            onChange={(e) => handleFileChange(e, 'aadhaar')}
-                            className="cursor-pointer"
-                          />
-                        ) : (
-                          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <Check className="w-4 h-4 text-green-600 flex-shrink-0" />
-                                <span className="text-sm text-green-700 font-medium truncate">{files.aadhaar.name}</span>
-                              </div>
-                              <div className="flex gap-2 flex-shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => window.open(URL.createObjectURL(files.aadhaar!), '_blank')}
-                                  className="p-1.5 hover:bg-blue-100 rounded-lg transition-colors"
-                                >
-                                  <Eye className="w-4 h-4 text-blue-600" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFiles(prev => ({ ...prev, aadhaar: null }))}
-                                  className="p-1.5 hover:bg-red-100 rounded-lg transition-colors"
-                                >
-                                  <Trash2 className="w-4 h-4 text-red-600" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        )}
+                      <div className="grid grid-cols-2 gap-3">
+                        <Input
+                          name="pincode"
+                          value={formData.address.pincode}
+                          onChange={handleAddressChange}
+                          placeholder="Pincode"
+                          className={inputClass}
+                          required
+                        />
+                        <Input
+                          name="country"
+                          value={formData.address.country}
+                          onChange={handleAddressChange}
+                          placeholder="Country"
+                          className={inputClass}
+                          required
+                        />
                       </div>
                     </div>
-                  </div>
 
-                  {/* Bank Proof - Required */}
-                  <div className="glass-card border-2 border-primary/30 rounded-xl p-4 bg-white/50 hover:shadow-lg transition-all backdrop-blur-sm">
-                    <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0 shadow-md">
-                        <FileText className="w-6 h-6 text-white" />
+                    {/* Terms and Conditions */}
+                    <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4">
+                      <div className="flex items-start gap-2.5">
+                        <input
+                          type="checkbox"
+                          id="terms"
+                          checked={termsAccepted}
+                          onChange={(e) => setTermsAccepted(e.target.checked)}
+                          className="w-4 h-4 mt-0.5 rounded border-gray-300 cursor-pointer accent-[#c15738]"
+                          required
+                        />
+                        <label htmlFor="terms" className="text-[13px] text-gray-600 leading-relaxed cursor-pointer">
+                          I agree to the{' '}
+                          <a
+                            href="/terms-of-service"
+                            target="_blank"
+                            className="text-primary font-semibold hover:underline"
+                          >
+                            Terms and Conditions
+                          </a>
+                          {' '}and{' '}
+                          <a
+                            href="/privacy-policy"
+                            target="_blank"
+                            className="text-primary font-semibold hover:underline"
+                          >
+                            Privacy Policy
+                          </a>
+                          . I confirm that all information provided is accurate and complete.
+                        </label>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Label htmlFor="bankProof" className="font-semibold text-foreground">
-                            Bank Proof
-                          </Label>
-                          <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-medium">Required</span>
-                        </div>
-                        {!files.bankProof ? (
-                          <Input
-                            id="bankProof"
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                            onChange={(e) => handleFileChange(e, 'bankProof')}
-                            className="cursor-pointer"
-                            required
-                          />
-                        ) : (
-                          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <Check className="w-4 h-4 text-green-600 flex-shrink-0" />
-                                <span className="text-sm text-green-700 font-medium truncate">{files.bankProof.name}</span>
-                              </div>
-                              <div className="flex gap-2 flex-shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => window.open(URL.createObjectURL(files.bankProof!), '_blank')}
-                                  className="p-1.5 hover:bg-blue-100 rounded-lg transition-colors"
-                                >
-                                  <Eye className="w-4 h-4 text-blue-600" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFiles(prev => ({ ...prev, bankProof: null }))}
-                                  className="p-1.5 hover:bg-red-100 rounded-lg transition-colors"
-                                >
-                                  <Trash2 className="w-4 h-4 text-red-600" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* GST/Business License - Recommended */}
-                  <div className="glass-card border-2 border-white/30 rounded-xl p-4 bg-white/50 hover:shadow-lg transition-all backdrop-blur-sm">
-                    <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center flex-shrink-0 shadow-md">
-                        <FileText className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Label htmlFor="gst" className="font-semibold text-foreground">
-                            GST/Business License
-                          </Label>
-                          <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full font-medium">Recommended</span>
-                        </div>
-                        {!files.gst ? (
-                          <Input
-                            id="gst"
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                            onChange={(e) => handleFileChange(e, 'gst')}
-                            className="cursor-pointer"
-                          />
-                        ) : (
-                          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <Check className="w-4 h-4 text-green-600 flex-shrink-0" />
-                                <span className="text-sm text-green-700 font-medium truncate">{files.gst.name}</span>
-                              </div>
-                              <div className="flex gap-2 flex-shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => window.open(URL.createObjectURL(files.gst!), '_blank')}
-                                  className="p-1.5 hover:bg-blue-100 rounded-lg transition-colors"
-                                >
-                                  <Eye className="w-4 h-4 text-blue-600" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setFiles(prev => ({ ...prev, gst: null }))}
-                                  className="p-1.5 hover:bg-red-100 rounded-lg transition-colors"
-                                >
-                                  <Trash2 className="w-4 h-4 text-red-600" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* What happens next info */}
-                  <div className="glass-card border-2 border-blue-200/50 rounded-xl p-5 backdrop-blur-xl bg-blue-50/30">
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Sparkles className="w-4 h-4 text-blue-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-blue-900 mb-1">What happens next?</p>
-                        <p className="text-xs text-blue-800 leading-relaxed">
-                          Our team will review your application and email you when there is an update.
+                      {!termsAccepted && (
+                        <p className="text-[11px] text-muted-foreground mt-2 ml-6">
+                          You must accept the terms and conditions to proceed.
                         </p>
-                      </div>
+                      )}
                     </div>
                   </div>
+                )}
+
+                {/* Step 2: Business Details */}
+                {step === 2 && (
+                  <div className="space-y-5 animate-fade-in">
+                    <div>
+                      <FieldLabel icon={FileText} htmlFor="businessDescription">Business Description *</FieldLabel>
+                      <Textarea
+                        id="businessDescription"
+                        name="businessDescription"
+                        value={formData.businessDescription}
+                        onChange={handleInputChange}
+                        placeholder="Describe your business and what you offer..."
+                        rows={5}
+                        className="rounded-xl border-gray-200 bg-white focus:border-primary focus:ring-primary/20 resize-none"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <FieldLabel icon={Sparkles} htmlFor="productsOffered">Products/Services Offered *</FieldLabel>
+                      <Textarea
+                        id="productsOffered"
+                        name="productsOffered"
+                        value={formData.productsOffered}
+                        onChange={handleInputChange}
+                        placeholder="Enter products separated by commas (e.g., Steel, Cement, Wood)"
+                        rows={3}
+                        className="rounded-xl border-gray-200 bg-white focus:border-primary focus:ring-primary/20 resize-none"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <FieldLabel icon={Clock} htmlFor="yearsInBusiness">Years in Business *</FieldLabel>
+                      <Input
+                        id="yearsInBusiness"
+                        name="yearsInBusiness"
+                        type="number"
+                        min="0"
+                        value={formData.yearsInBusiness}
+                        onChange={handleInputChange}
+                        placeholder="0"
+                        className={inputClass}
+                        required
+                      />
+                    </div>
+
+                    <div className="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-gray-50/70 px-3.5 py-3">
+                      <ShieldCheck className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <p className="text-[12px] text-gray-600 leading-snug">
+                        <span className="font-semibold text-gray-800">Next step:</span> upload the documents required for verification.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 3: Document Upload */}
+                {step === 3 && (
+                  <div className="space-y-4 animate-fade-in">
+                    <div className="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-gray-50/70 px-3.5 py-3">
+                      <Upload className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <p className="text-[12px] text-gray-600 leading-snug">
+                        Upload required documents. Accepted formats: PDF, JPG, PNG or DOC, up to 5MB each.
+                      </p>
+                    </div>
+
+                    <DocumentCard
+                      id="pan"
+                      title="PAN Card"
+                      badge="Required"
+                      badgeClass="bg-red-50 text-red-600 border border-red-100"
+                      fileKey="pan"
+                      required
+                    />
+                    <DocumentCard
+                      id="aadhaar"
+                      title="Aadhaar Card"
+                      badge="Optional"
+                      badgeClass="bg-gray-100 text-gray-600 border border-gray-200"
+                      fileKey="aadhaar"
+                    />
+                    <DocumentCard
+                      id="bankProof"
+                      title="Bank Proof"
+                      badge="Required"
+                      badgeClass="bg-red-50 text-red-600 border border-red-100"
+                      fileKey="bankProof"
+                      required
+                    />
+                    <DocumentCard
+                      id="gst"
+                      title="GST/Business License"
+                      badge="Recommended"
+                      badgeClass="bg-amber-50 text-amber-700 border border-amber-100"
+                      fileKey="gst"
+                    />
+
+                    <div className="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-gray-50/70 px-3.5 py-3">
+                      <Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <p className="text-[12px] text-gray-600 leading-snug">
+                        <span className="font-semibold text-gray-800">What happens next:</span> our team reviews your application and emails you when there is an update.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Navigation */}
+              <div className="px-5 sm:px-6 lg:px-7 pb-6">
+                <div className="flex gap-3 border-t border-gray-100 pt-5">
+                  {step > 1 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={prevStep}
+                      className="flex-1 h-11 rounded-full border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                    >
+                      <ArrowLeft className="w-4 h-4 mr-1.5" />
+                      Previous
+                    </Button>
+                  )}
+                  {step < 3 ? (
+                    <Button
+                      type="button"
+                      onClick={nextStep}
+                      disabled={step === 1 && !termsAccepted}
+                      className="flex-1 h-11 rounded-full text-sm font-semibold text-white shadow-md hover:shadow-lg transition-all group disabled:opacity-50 disabled:cursor-not-allowed"
+                      style={{ background: 'linear-gradient(135deg,#c15738,#a8421f)' }}
+                    >
+                      Continue
+                      <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-0.5 transition-transform" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      onClick={handleSubmit}
+                      disabled={loading || !files.pan}
+                      className="flex-1 h-11 rounded-full text-sm font-semibold text-white shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+                      style={{ background: 'linear-gradient(135deg,#c15738,#a8421f)' }}
+                    >
+                      {loading ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Submitting…</>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="w-4 h-4 mr-1.5" />
+                          Submit application
+                        </>
+                      )}
+                    </Button>
+                  )}
                 </div>
-              )}
-            </div>
-
-            {/* Navigation Buttons */}
-            <div className="p-8 pt-0">
-              <div className="flex gap-4 pt-6 border-t border-border/50">
-                {step > 1 && (
-                  <Button 
-                    variant="outline" 
-                    onClick={prevStep}
-                    className="flex-1 h-12 border-2 border-primary/50 text-primary hover:bg-primary hover:text-white transition-all"
-                  >
-                    <ArrowLeft className="w-4 h-4 mr-2" />
-                    Previous
-                  </Button>
-                )}
-                {step < 3 ? (
-                  <Button 
-                    onClick={nextStep} 
-                    disabled={step === 1 && !termsAccepted}
-                    className="flex-1 h-12 bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-[1.02] text-white font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Continue →
-                  </Button>
-                ) : (
-                  <Button
-                    onClick={handleSubmit}
-                    disabled={loading || !files.pan}
-                    className="flex-1 h-12 bg-gradient-to-r from-green-600 to-emerald-600 hover:shadow-xl hover:scale-[1.02] text-white font-semibold transition-all duration-300 disabled:opacity-50"
-                  >
-                    {loading ? (
-                      <span className="flex items-center gap-2">
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        Submitting...
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-2">
-                        <CheckCircle className="w-5 h-5" />
-                        Submit Application
-                      </span>
-                    )}
-                  </Button>
-                )}
               </div>
             </div>
-          </div>
 
-          {/* Mobile - Already a Supplier CTA */}
-          <div className="lg:hidden glass-card border-2 border-primary/30 p-6 rounded-2xl backdrop-blur-2xl bg-gradient-to-br from-primary/5 to-secondary/5" onClick={() => navigate('/login')}>
-            <div className="text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg mx-auto">
-                <LogIn className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-lg font-bold text-foreground">Already a Supplier?</h3>
-              <p className="text-sm text-muted-foreground">
-                Access your dashboard to manage products
+            {/* Footer links */}
+            <div className="text-center mt-6 space-y-3">
+              <p className="lg:hidden text-sm text-muted-foreground">
+                Already a supplier?{' '}
+                <button
+                  type="button"
+                  onClick={() => navigate('/login')}
+                  className="text-primary font-semibold hover:underline"
+                >
+                  Sign in
+                </button>
               </p>
-              <Button className="w-full bg-gradient-to-r from-primary to-secondary text-white hover:shadow-xl">
-                Login to Dashboard →
-              </Button>
+              <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                <ChevronLeft className="w-3.5 h-3.5" /> Back to Home
+              </Link>
             </div>
           </div>
-        </div>
-
-        {/* Back to Homepage Button */}
-        <div className="text-center mt-8">
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/')}
-            className="group bg-transparent border-2 border-primary/40 text-primary backdrop-blur-xl px-6 py-3 h-auto rounded-xl shadow-lg"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center scale-110">
-                <ArrowLeft className="w-4 h-4 text-primary drop-shadow-sm" />
-              </div>
-              <span className="font-semibold text-sm">Back to Homepage</span>
-            </div>
-          </Button>
         </div>
       </div>
     </div>

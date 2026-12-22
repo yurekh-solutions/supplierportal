@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Lock, Mail, Shield, LogIn, Eye, EyeOff, Sparkles, ArrowLeft } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import {
+  Lock, Mail, Eye, EyeOff, Loader2, ArrowRight, ArrowLeft, ShieldCheck, Store,
+  MessageSquare, TrendingUp, ChevronLeft, CheckCircle2, Sparkles,
+} from 'lucide-react';
 import ritzLogo from "@/assets/ritz.png";
 import { Button } from '@/pages/components/ui/button';
 import { Input } from '@/pages/components/ui/input';
-import { Label } from '@/pages/components/ui/label';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import { useToast } from '@/hooks/use-toast';
 import { waitForApiReady, fetchWithTimeout } from '@/lib/apiUtils';
@@ -25,6 +27,97 @@ const getApiUrl = () => {
 };
 
 const API_URL = getApiUrl();
+
+const Field = ({
+  label, icon: Icon, htmlFor, children,
+}: { label: string; icon: any; htmlFor?: string; children: React.ReactNode }) => (
+  <div>
+    <label htmlFor={htmlFor} className="text-xs font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
+      <Icon className="w-3.5 h-3.5 text-primary" /> {label}
+    </label>
+    <div className="relative">{children}</div>
+  </div>
+);
+
+const MarketingPanel = ({ onApply, onHome }: { onApply: () => void; onHome: () => void }) => {
+  const features = [
+    { icon: MessageSquare, label: 'Respond to buyer inquiries directly from your dashboard' },
+    { icon: Store, label: 'Manage your catalogue, quotes and orders in one place' },
+    { icon: ShieldCheck, label: 'Reach verified buyers across India' },
+    { icon: TrendingUp, label: 'Track every order from quote to delivery' },
+  ];
+  return (
+    <aside
+      className="relative hidden lg:flex flex-col justify-between p-8 xl:p-10 overflow-hidden text-white lg:w-[460px] xl:w-[520px] shrink-0 lg:sticky lg:top-0 lg:h-screen"
+      style={{ background: 'linear-gradient(140deg, #c15738 0%, #a8421f 55%, #5c2d23 100%)' }}
+    >
+      {/* Decorative blobs */}
+      <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full opacity-20 blur-3xl"
+           style={{ background: 'radial-gradient(circle, #f8d3b8 0%, transparent 70%)' }} />
+      <div className="absolute -bottom-24 -left-12 w-96 h-96 rounded-full opacity-15 blur-3xl"
+           style={{ background: 'radial-gradient(circle, #f8d3b8 0%, transparent 70%)' }} />
+      <div className="absolute inset-0 opacity-[0.06]"
+           style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '32px 32px' }} />
+
+      <div className="relative z-10">
+        {/* Brand */}
+        <button type="button" onClick={onHome} className="inline-flex items-center gap-3 mb-7 text-left">
+          <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center overflow-hidden shadow-lg">
+            <img src={ritzLogo} alt="RitzYard" className="w-full h-full object-cover" />
+          </div>
+          <div>
+            <p className="text-xl font-semibold leading-none tracking-tight">RitzYard</p>
+            <p className="text-[11px] text-white/70 mt-1 tracking-wide font-normal">Where Value Meets Velocity</p>
+          </div>
+        </button>
+
+        {/* Hero copy */}
+        <div className="max-w-md">
+          <div className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 text-[11px] font-semibold mb-4">
+            <Sparkles className="w-3 h-3 text-white" />
+            For Suppliers
+          </div>
+          <h1 className="text-3xl xl:text-4xl font-semibold leading-[1.15] tracking-tight">
+            Supply projects.<br />
+            <span className="text-white/95">Grow your business.</span>
+          </h1>
+          <p className="text-white/80 text-sm mt-3 leading-relaxed">
+            List your materials, answer buyer inquiries and manage orders from one supplier dashboard built for Indian construction procurement.
+          </p>
+        </div>
+
+        {/* Features */}
+        <ul className="mt-6 space-y-2.5 max-w-md">
+          {features.map(({ icon: Icon, label }) => (
+            <li key={label} className="flex items-center gap-2.5">
+              <span className="shrink-0 w-6 h-6 rounded-md bg-white/15 border border-white/20 flex items-center justify-center">
+                <Icon className="w-3 h-3 text-white" />
+              </span>
+              <span className="text-[13px] text-white/90 leading-snug">{label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="relative z-10 mt-6 max-w-md">
+        <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-3.5">
+          <p className="text-[13px] font-semibold text-white">New to RitzYard?</p>
+          <p className="text-[12px] text-white/80 leading-relaxed mt-1">
+            Apply in three steps. Our team reviews every application before access is enabled.
+          </p>
+          <button
+            type="button"
+            onClick={onApply}
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white text-[#8a3418] px-4 py-2 text-[13px] font-semibold hover:bg-white/90 transition-colors"
+          >
+            Apply for supplier onboarding
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+};
 
 const SupplierLogin = () => {
   const navigate = useNavigate();
@@ -148,7 +241,7 @@ const SupplierLogin = () => {
   };
 
   return (
-    <div className="min-h-screen  bg-[#f3f0ec] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen flex bg-[hsl(var(--background))]">
       <SEOHead
         noindex
         title="Supplier Login | ritzyard Supplier Portal"
@@ -156,312 +249,221 @@ const SupplierLogin = () => {
         keywords="ritzyard supplier login, supplier portal login, seller dashboard, construction material supplier India"
         canonicalUrl="https://ritzyardseller.com/login"
       />
+
+      {/* Marketing panel (desktop) */}
+      <MarketingPanel onApply={() => navigate('/onboarding')} onHome={() => navigate('/')} />
+
       {/* Language Switcher */}
-      <div className="absolute top-6 right-6 z-20">
+      <div className="absolute top-5 right-5 lg:top-6 lg:right-6 z-30">
         <LanguageSwitcher />
       </div>
 
-      {/* ... existing background and content ...
-      {/* Animated Background - Match Landing Page */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/10"></div>
-        <div className="absolute top-20 left-10 w-96 h-96 bg-gradient-to-br from-primary/30 to-primary-glow/20 rounded-full blur-3xl opacity-60 animate-float"></div>
-        <div className="absolute top-40 right-20 w-[500px] h-[500px] bg-gradient-to-br from-secondary/25 to-primary/15 rounded-full blur-3xl opacity-50 animate-float" style={{animationDelay: '2s'}}></div>
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-gradient-to-br from-primary-glow/30 to-secondary/20 rounded-full blur-3xl opacity-40 animate-float" style={{animationDelay: '4s'}}></div>
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
-      </div>
-
-      <div className="w-full max-w-5xl relative z-10">
-        <div className="grid lg:grid-cols-2 gap-8 items-center">
-          {/* Left Side - Branding & Info */}
-          <div className="hidden lg:block space-y-6">
-            {/* Logo & Brand */}
-            <div className="glass-card border-2 border-white/30 p-8 rounded-3xl backdrop-blur-2xl">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#B85C38] to-[#8B4513] flex items-center justify-center shadow-xl overflow-hidden">
-                  <img src={ritzLogo} alt="ritz yard logo" className="w-12 h-12 object-contain" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-3xl font-bold leading-tight notranslate">
-                    <span className="text-primary">r</span>
-                    <span className="text-[#452a21]">itz </span>
-                    <span className="text-[#452a21]">yard</span>
-                  </span>
-                  <span className="text-sm font-medium text-[#452a21] notranslate">
-                    Where Value Meets Velocity
-                  </span>
-                </div>
-              </div>
-              <p className="text-lg text-foreground leading-relaxed">
-                Welcome back! Access your supplier dashboard to manage products, orders, and grow your business.
-              </p>
+      {/* Form side */}
+      <div className="flex-1 flex flex-col min-h-screen">
+        {/* Mobile brand bar */}
+        <div className="lg:hidden px-5 pt-6 pb-2">
+          <Link to="/" className="inline-flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-md overflow-hidden"
+                 style={{ background: 'linear-gradient(135deg, #c15738, #a8421f)' }}>
+              <img src={ritzLogo} alt="RitzYard" className="w-full h-full object-cover" />
             </div>
-
-            {/* New Supplier CTA */}
-            <div className="glass-card border-2 border-primary/30 p-8 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-primary/5 to-secondary/5 hover:shadow-2xl transition-all duration-300 group cursor-pointer" onClick={() => navigate('/onboarding')}>
-              <div className="flex items-start gap-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                  <Sparkles className="w-7 h-7 text-white" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                    New Supplier?
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Join 500+ suppliers growing their business with RitzYard. Quick approval process!
-                  </p>
-                  <Button className="w-full bg-gradient-to-r from-primary to-secondary text-white hover:shadow-xl group-hover:scale-105 transition-all">
-                    Apply for Supplier Onboarding →
-                  </Button>
-                </div>
-              </div>
+            <div>
+              <p className="text-lg font-semibold leading-none tracking-tight">RitzYard</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Where Value Meets Velocity</p>
             </div>
-
-            {/* Features */}
-            <div className="space-y-3">
-              {[
-                { icon: Shield, text: 'Secure & Encrypted Login' },
-                { icon: Sparkles, text: 'Real-time Dashboard Access' },
-                { icon: Lock, text: 'Protected Supplier Data' }
-              ].map((item, i) => (
-                <div key={i} className="flex items-center gap-3 glass-card border border-white/20 p-4 rounded-xl backdrop-blur-xl">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <item.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="text-sm font-medium text-foreground">{item.text}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right Side - Login Form */}
-          <div className="glass-card border-2 border-white/30 shadow-2xl rounded-3xl overflow-hidden backdrop-blur-2xl">
-            <div className="bg-gradient-to-r from-primary/10 via-primary-glow/10 to-secondary/10 border-b border-white/20 p-8">
-              <div className="flex flex-col items-center gap-3 mb-4">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#B85C38] to-[#8B4513] flex items-center justify-center shadow-xl overflow-hidden">
-                  <img src={ritzLogo} alt="ritz yard logo" className="w-14 h-14 object-contain" />
-                </div>
-               
-              </div>
-              <h3 className="text-xl font-semibold text-center text-foreground mb-1">
-                Supplier Login
-              </h3>
-              <p className="text-center text-muted-foreground text-sm">
-                Enter your credentials to access your dashboard
-              </p>
-            </div>
-          <div className="p-8">
-            {!showPasswordSetup ? (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="text-foreground font-semibold">Email Address</Label>
-                  <div className="relative group">
-                    <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                      <Mail className="w-6 h-6 text-white drop-shadow-md" />
-                    </div>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your.email@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                      className="pl-16 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-foreground font-semibold">Password</Label>
-                  <div className="relative group">
-                    <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                      <Lock className="w-6 h-6 text-white drop-shadow-md" />
-                    </div>
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={formData.password}
-                      onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-                      className="pl-16 pr-12 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors p-2 rounded-lg hover:bg-primary/10"
-                    >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full h-12 bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-[1.02] text-white font-semibold text-base transition-all duration-300 disabled:opacity-50"
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <span className="flex items-center gap-2">
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Logging in...
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      <LogIn className="w-5 h-5" />
-                      Login to Dashboard
-                    </span>
-                  )}
-                </Button>
-
-                {/* Forgot Password Link */}
-                <div className="text-center">
-                  <button
-                    type="button"
-                    onClick={() => navigate('/forgot-password')}
-                    className="text-sm text-primary hover:text-primary-glow transition-colors font-medium underline"
-                  >
-                    Forgot your password?
-                  </button>
-                </div>
-
-                <div className="glass-card border-2 border-blue-200/50 rounded-xl p-5 backdrop-blur-xl bg-blue-50/30">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Shield className="w-4 h-4 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-blue-900 mb-1">Important Note</p>
-                      <p className="text-xs text-blue-800 leading-relaxed">
-                        You can only login after your supplier application is approved by admin.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </form>
-            ) : (
-              <form onSubmit={handlePasswordSetup} className="space-y-6">
-                <div className="bg-green-50/80 border-2 border-green-200/80 rounded-lg p-4 mb-4 backdrop-blur-sm">
-                  <p className="text-sm text-green-800 text-center font-medium">
-                    ✅ Your application was approved! Please set up your password to continue.
-                  </p>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="new-password" className="text-foreground font-semibold">New Password</Label>
-                  <div className="relative group">
-                    <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                      <Lock className="w-6 h-6 text-white drop-shadow-md" />
-                    </div>
-                    <Input
-                      id="new-password"
-                      type={showNewPassword ? "text" : "password"}
-                      placeholder="Enter new password (min 6 characters)"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className="pl-16 pr-12 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                      required
-                      minLength={6}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowNewPassword(!showNewPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors p-2 rounded-lg hover:bg-primary/10"
-                    >
-                      {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="confirm-password" className="text-foreground font-semibold">Confirm Password</Label>
-                  <div className="relative group">
-                    <div className="absolute left-0 top-0 bottom-0 w-14 bg-gradient-to-br from-primary to-secondary rounded-l-lg flex items-center justify-center group-hover:shadow-lg transition-all z-10">
-                      <Lock className="w-6 h-6 text-white drop-shadow-md" />
-                    </div>
-                    <Input
-                      id="confirm-password"
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Re-enter password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="pl-16 pr-12 h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg"
-                      required
-                      minLength={6}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors p-2 rounded-lg hover:bg-primary/10"
-                    >
-                      {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full h-12 bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-[1.02] text-white font-semibold text-base transition-all duration-300 disabled:opacity-50"
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <span className="flex items-center gap-2">
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Setting up...
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      <LogIn className="w-5 h-5" />
-                      Set Up Password & Login
-                    </span>
-                  )}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowPasswordSetup(false)}
-                  className="w-full h-12 border-2 border-primary/50 text-primary hover:bg-primary hover:text-white transition-all"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Login
-                </Button>
-              </form>
-            )}
-          </div>
-          </div>
-
-          {/* Mobile - New Supplier CTA */}
-          <div className="lg:hidden glass-card border-2 border-primary/30 p-6 rounded-2xl backdrop-blur-2xl bg-gradient-to-br from-primary/5 to-secondary/5" onClick={() => navigate('/onboarding')}>
-            <div className="text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg mx-auto">
-                <Sparkles className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-lg font-bold text-foreground">New Supplier?</h3>
-              <p className="text-sm text-muted-foreground">
-                Join 500+ suppliers growing with RitzYard
-              </p>
-              <Button className="w-full bg-gradient-to-r from-primary to-secondary text-white hover:shadow-xl">
-                Apply for Onboarding →
-              </Button>
-            </div>
-          </div>
+          </Link>
         </div>
 
-        {/* Back to Homepage Button */}
-        <div className="text-center mt-8">
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/')}
-            className="group bg-transparent border-2 border-primary/40 text-primary backdrop-blur-xl px-6 py-3 h-auto rounded-xl shadow-lg"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center scale-110">
-                <ArrowLeft className="w-4 h-4 text-primary drop-shadow-sm" />
+        <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
+          <div className="w-full max-w-md animate-slide-up">
+            {/* Header */}
+            <div className="text-center mb-6">
+              <div className="hidden lg:inline-flex items-center gap-1.5 bg-primary/10 border border-primary/20 rounded-full px-3 py-1 text-[11px] font-semibold text-primary mb-2.5">
+                <ShieldCheck className="w-3.5 h-3.5" /> Seller Account
               </div>
-              <span className="font-semibold text-sm">Back to Homepage</span>
+              <h2 className="text-2xl sm:text-[26px] font-semibold text-gray-900 tracking-tight">
+                {showPasswordSetup ? 'Set your password' : 'Welcome back'}
+              </h2>
+              <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed">
+                {showPasswordSetup
+                  ? 'Your application was approved — create a password to continue'
+                  : 'Sign in to manage your products, inquiries and orders'}
+              </p>
             </div>
-          </Button>
+
+            {/* Card */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+              <div className="p-5 sm:p-6">
+                {!showPasswordSetup ? (
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <Field label="Email Address" icon={Mail} htmlFor="email">
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="your.email@example.com"
+                        value={formData.email}
+                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                        className="h-11 rounded-xl border-gray-200 focus:border-primary focus:ring-primary/20"
+                        required
+                        autoComplete="email"
+                      />
+                    </Field>
+
+                    <Field label="Password" icon={Lock} htmlFor="password">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter your password"
+                        value={formData.password}
+                        onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+                        className="h-11 rounded-xl pr-10 border-gray-200 focus:border-primary focus:ring-primary/20"
+                        required
+                        autoComplete="current-password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </Field>
+
+                    <div className="flex justify-end text-xs">
+                      <button
+                        type="button"
+                        onClick={() => navigate('/forgot-password')}
+                        className="text-primary font-semibold hover:underline"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+
+                    <Button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full h-11 rounded-full text-sm font-semibold text-white shadow-md hover:shadow-lg transition-all group"
+                      style={{ background: 'linear-gradient(135deg,#c15738,#a8421f)' }}
+                    >
+                      {loading ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Signing in…</>
+                      ) : (
+                        <>
+                          Sign in
+                          <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-0.5 transition-transform" />
+                        </>
+                      )}
+                    </Button>
+
+                    <div className="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-gray-50/70 px-3.5 py-3">
+                      <ShieldCheck className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <p className="text-[12px] text-gray-600 leading-snug">
+                        Access is enabled once your supplier application is approved by our team.
+                      </p>
+                    </div>
+
+                    <p className="text-center text-sm text-muted-foreground pt-1">
+                      New supplier?{' '}
+                      <button
+                        type="button"
+                        onClick={() => navigate('/onboarding')}
+                        className="text-primary font-semibold hover:underline"
+                      >
+                        Apply for onboarding
+                      </button>
+                    </p>
+                  </form>
+                ) : (
+                  <form onSubmit={handlePasswordSetup} className="space-y-4">
+                    <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                      <span className="text-sm text-emerald-800 leading-snug">
+                        Your application was approved. Set a password to access your dashboard.
+                      </span>
+                    </div>
+
+                    <Field label="New Password" icon={Lock} htmlFor="new-password">
+                      <Input
+                        id="new-password"
+                        type={showNewPassword ? "text" : "password"}
+                        placeholder="Enter new password (min 6 characters)"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="h-11 rounded-xl pr-10 border-gray-200 focus:border-primary focus:ring-primary/20"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </Field>
+
+                    <Field label="Confirm Password" icon={Lock} htmlFor="confirm-password">
+                      <Input
+                        id="confirm-password"
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="Re-enter password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="h-11 rounded-xl pr-10 border-gray-200 focus:border-primary focus:ring-primary/20"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </Field>
+
+                    <Button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full h-11 rounded-full text-sm font-semibold text-white shadow-md hover:shadow-lg transition-all group"
+                      style={{ background: 'linear-gradient(135deg,#c15738,#a8421f)' }}
+                    >
+                      {loading ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Setting up…</>
+                      ) : (
+                        <>
+                          Set password &amp; sign in
+                          <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-0.5 transition-transform" />
+                        </>
+                      )}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setShowPasswordSetup(false)}
+                      className="w-full h-11 rounded-full border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                    >
+                      <ArrowLeft className="w-4 h-4 mr-1.5" />
+                      Back to sign in
+                    </Button>
+                  </form>
+                )}
+              </div>
+            </div>
+
+            {/* Footer link */}
+            <div className="text-center mt-6">
+              <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                <ChevronLeft className="w-3.5 h-3.5" /> Back to Home
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </div>
