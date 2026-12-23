@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Boxes,
@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Package,
   Phone,
+  Settings,
   Target,
   User,
   X,
@@ -19,15 +20,31 @@ import LogoutModal from '@/components/LogoutModal';
 import LanguageSwitcher from './LanguageSwitcher';
 import ritzyardLogo from '@/assets/RITZYARD3.svg';
 
-// Only the places a supplier actually needs, named the way they name them.
-const navItems = [
-  { to: '/products', label: 'My Products', icon: Package },
-  { to: '/automation/lead-scoring', label: 'Buyer Leads', icon: Target },
-  { to: '/products/inquiries', label: 'Messages', icon: MessageSquare },
-  { to: '/automation/smart-inventory', label: 'My Stock', icon: Boxes },
-  { to: '/automation/bulk-upload', label: 'Bulk Upload', icon: FileSpreadsheet },
-  { to: '/orders', label: 'Orders', icon: ClipboardList },
-  { to: '/profile', label: 'Profile', icon: User },
+// Grouped the way a supplier plans the day, not the way the routes are named.
+const navGroups = [
+  {
+    heading: 'Selling',
+    items: [
+      { to: '/products', label: 'My Products', icon: Package },
+      { to: '/automation/lead-scoring', label: 'Buyer Leads', icon: Target },
+      { to: '/products/inquiries', label: 'Messages', icon: MessageSquare },
+    ],
+  },
+  {
+    heading: 'Stock & listings',
+    items: [
+      { to: '/automation/smart-inventory', label: 'My Stock', icon: Boxes },
+      { to: '/automation/bulk-upload', label: 'Bulk Upload', icon: FileSpreadsheet },
+      { to: '/orders', label: 'Orders', icon: ClipboardList },
+    ],
+  },
+  {
+    heading: 'Account',
+    items: [
+      { to: '/profile', label: 'Profile', icon: User },
+      { to: '/status', label: 'Account Status', icon: Settings },
+    ],
+  },
 ];
 
 const isActive = (path: string, pathname: string) => {
@@ -36,203 +53,127 @@ const isActive = (path: string, pathname: string) => {
   return pathname === path || pathname.startsWith(`${path}/`);
 };
 
-const SupplierNavBar = () => {
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const [isMenuOpen, setMenuOpen] = useState(false);
-  const [showLogoutModal, setShowLogoutModal] = useState(false);
+const readUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem('supplierUser') || '{}');
+  } catch {
+    return {};
+  }
+};
 
-  const handleConfirmLogout = () => {
-    localStorage.removeItem('supplierToken');
-    localStorage.removeItem('supplierUser');
-    setShowLogoutModal(false);
-    navigate('/login');
-  };
+interface SidebarBodyProps {
+  onNavigate?: () => void;
+  onRequestLogout: () => void;
+}
+
+/** The menu itself, shared by the fixed desktop sidebar and the mobile drawer. */
+const SidebarBody = ({ onNavigate, onRequestLogout }: SidebarBodyProps) => {
+  const { pathname } = useLocation();
+  const user = readUser();
+  const company = user?.companyName || 'My business';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/50 bg-white/80 shadow-sm backdrop-blur-xl dark:bg-black/50 dark:border-white/10">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/products" className="flex shrink-0 items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-primary via-primary-glow to-secondary shadow-md">
-            <img src={ritzyardLogo} alt="RitzYard logo" className="h-8 w-8 object-contain" />
+    <div className="flex h-full flex-col">
+      <Link to="/products" onClick={onNavigate} className="flex shrink-0 items-center gap-3 border-b border-white/60 px-5 py-4 dark:border-white/10">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-primary via-primary-glow to-secondary">
+          <img src={ritzyardLogo} alt="RitzYard logo" className="h-7 w-7 object-contain" />
+        </span>
+        <span className="flex min-w-0 flex-col leading-tight">
+          <span className="truncate text-base font-semibold tracking-tight notranslate">
+            <span className="text-primary">ritz</span>
+            <span className="text-[#452a21] dark:text-white"> yard</span>
           </span>
-          <span className="flex flex-col leading-tight">
-            <span className="text-lg font-semibold tracking-tight notranslate">
-              <span className="text-primary">ritz</span>
-              <span className="text-[#452a21] dark:text-white"> yard</span>
-            </span>
-            <span className="text-[11px] font-medium text-muted-foreground">Supplier Portal</span>
+          <span className="text-[11px] font-medium text-muted-foreground">Supplier Portal</span>
+        </span>
+      </Link>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Supplier sections">
+        {navGroups.map(group => (
+          <div key={group.heading} className="mb-5 last:mb-0">
+            <p className="px-3 pb-2 text-[11px] font-semibold text-muted-foreground">{group.heading}</p>
+            <ul className="space-y-1">
+              {group.items.map(item => {
+                const active = isActive(item.to, pathname);
+                const Icon = item.icon;
+                return (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onClick={onNavigate}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
+                        active
+                          ? 'bg-primary/10 text-primary ring-1 ring-primary/20'
+                          : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      {/* Which account you are in, and the two things at the end of the day */}
+      <div className="shrink-0 border-t border-white/60 px-4 py-4 dark:border-white/10">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+            {company.charAt(0).toUpperCase()}
           </span>
-        </Link>
-
-        <nav className="hidden min-w-0 flex-1 items-center justify-end gap-1 overflow-x-auto xl:flex [scrollbar-width:none]" aria-label="Supplier sections">
-          {navItems.map(item => {
-            const active = isActive(item.to, pathname);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={active ? 'page' : undefined}
-                className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-primary/10 text-primary shadow-sm ring-1 ring-primary/20'
-                    : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden sm:inline-flex"><LanguageSwitcher /></span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold text-foreground">{company}</span>
+            <span className="block truncate text-xs text-muted-foreground">{user?.email || 'Signed in'}</span>
+          </span>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <span className="shrink-0"><LanguageSwitcher dropUp /></span>
           <Button
-            onClick={() => setShowLogoutModal(true)}
-            className="hidden items-center bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-md transition-all hover:shadow-xl sm:inline-flex"
+            variant="outline"
+            onClick={onRequestLogout}
+            className="flex-1 border-primary/25 text-primary hover:bg-primary/5"
           >
             <LogOut className="mr-2 h-4 w-4" />
             Logout
           </Button>
-          <button
-            type="button"
-            onClick={() => setMenuOpen(open => !open)}
-            aria-expanded={isMenuOpen}
-            aria-label="Open menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 text-primary transition-colors hover:bg-primary/5 xl:hidden"
-          >
-            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
       </div>
-
-      {isMenuOpen && (
-        <nav className="border-t border-white/50 bg-white/95 px-4 pb-4 pt-2 backdrop-blur-xl dark:bg-black/60 dark:border-white/10 xl:hidden" aria-label="Supplier sections">
-          <div className="grid gap-1 sm:grid-cols-2">
-            {navItems.map(item => {
-              const active = isActive(item.to, pathname);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
-                    active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="mt-3 flex items-center gap-2 sm:hidden">
-            <LanguageSwitcher />
-            <Button
-              variant="outline"
-              onClick={() => { setMenuOpen(false); setShowLogoutModal(true); }}
-              className="flex-1"
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
-          </div>
-        </nav>
-      )}
-
-      <LogoutModal
-        isOpen={showLogoutModal}
-        onConfirm={handleConfirmLogout}
-        onCancel={() => setShowLogoutModal(false)}
-      />
-    </header>
+    </div>
   );
 };
 
 const footerLinks = [
-  {
-    heading: 'My work',
-    items: [
-      { to: '/products', label: 'My Products' },
-      { to: '/automation/lead-scoring', label: 'Buyer Leads' },
-      { to: '/products/inquiries', label: 'Messages' },
-    ],
-  },
-  {
-    heading: 'Running the business',
-    items: [
-      { to: '/automation/smart-inventory', label: 'My Stock' },
-      { to: '/automation/bulk-upload', label: 'Bulk Upload' },
-      { to: '/orders', label: 'Orders' },
-      { to: '/profile', label: 'My Profile' },
-    ],
-  },
-  {
-    heading: 'Good to know',
-    items: [
-      { to: '/status', label: 'Account Status' },
-      { to: '/terms-of-service', label: 'Terms of Service' },
-      { to: '/privacy-policy', label: 'Privacy Policy' },
-    ],
-  },
+  { to: '/status', label: 'Account Status' },
+  { to: '/terms-of-service', label: 'Terms of Service' },
+  { to: '/privacy-policy', label: 'Privacy Policy' },
 ];
 
+/** Slim closing strip. The section links live in the sidebar, so they are not repeated here. */
 const SupplierFooter = () => (
-  <footer className="relative mt-10 overflow-hidden bg-gradient-to-br from-secondary via-secondary to-primary text-white">
-    <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff10_1px,transparent_1px),linear-gradient(to_bottom,#ffffff10_1px,transparent_1px)] bg-[size:24px_24px]" />
-    <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.5fr_repeat(3,1fr)]">
-      <div className="space-y-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-white/15">
-            <img src={ritzyardLogo} alt="RitzYard logo" className="h-7 w-7 object-contain" />
-          </span>
-          <span className="flex flex-col leading-tight">
-            <span className="text-lg font-semibold tracking-tight notranslate">ritz yard</span>
-            <span className="text-[11px] text-white/70 notranslate">Where Value Meets Velocity</span>
-          </span>
-        </div>
-        <p className="max-w-xs text-sm text-white/80">
-          List your stock, answer buyers, and keep your numbers right in one place.
-        </p>
+  <footer className="border-t border-white/60 bg-white/50 px-4 py-6 dark:border-white/10 dark:bg-white/5 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="font-medium text-foreground notranslate">ritz yard</span>
+        <span>© {new Date().getFullYear()} RitzYard. Mumbai, Maharashtra, India.</span>
       </div>
-
-      {footerLinks.map(column => (
-        <div key={column.heading}>
-          <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-            <span className="h-5 w-1 rounded-full bg-white/70" />
-            {column.heading}
-          </h4>
-          <ul className="space-y-2 text-sm text-white/80">
-            {column.items.map(item => (
-              <li key={item.to}>
-                <Link to={item.to} className="inline-block transition-all hover:translate-x-0.5 hover:text-white">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-
-    <div className="relative border-t border-white/15">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-white/75 sm:px-6">
-        <p>© {new Date().getFullYear()} RitzYard. Mumbai, Maharashtra, India.</p>
-        <div className="flex flex-wrap items-center gap-4">
-          <a href="mailto:support@ritzyard.com" className="flex items-center gap-1.5 transition-colors hover:text-white">
-            <Mail className="h-3.5 w-3.5" /> support@ritzyard.com
-          </a>
-          <a href="tel:+919559262525" className="flex items-center gap-1.5 transition-colors hover:text-white">
-            <Phone className="h-3.5 w-3.5" /> +91 95592 62525
-          </a>
-          <a href="https://ritzyard.com/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white">
-            Buyer Portal
-          </a>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {footerLinks.map(item => (
+          <Link key={item.to} to={item.to} className="transition-colors hover:text-foreground">
+            {item.label}
+          </Link>
+        ))}
+        <a href="mailto:support@ritzyard.com" className="flex items-center gap-1.5 transition-colors hover:text-foreground">
+          <Mail className="h-3.5 w-3.5" /> support@ritzyard.com
+        </a>
+        <a href="tel:+919559262525" className="flex items-center gap-1.5 transition-colors hover:text-foreground">
+          <Phone className="h-3.5 w-3.5" /> +91 95592 62525
+        </a>
+        <a href="https://ritzyard.com/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">
+          Buyer Portal
+        </a>
       </div>
     </div>
   </footer>
@@ -242,14 +183,91 @@ interface SupplierShellProps {
   children: ReactNode;
 }
 
-/** Navbar, page body and footer for the signed-in supplier pages. */
-const SupplierShell = ({ children }: SupplierShellProps) => (
-  <div className="flex min-h-screen flex-col bg-[#f3f0ec] text-foreground dark:bg-[#1b1310]">
-    <SupplierNavBar />
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
-    <SupplierFooter />
-  </div>
-);
+/** Sidebar, page body and footer for the signed-in supplier pages. */
+const SupplierShell = ({ children }: SupplierShellProps) => {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-export { SupplierNavBar, SupplierFooter };
+  // A new page should always start with the menu put away.
+  useEffect(() => { setDrawerOpen(false); }, [pathname]);
+
+  // While the drawer is open the page behind it should not scroll.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [drawerOpen]);
+
+  const handleConfirmLogout = () => {
+    localStorage.removeItem('supplierToken');
+    localStorage.removeItem('supplierUser');
+    setShowLogoutModal(false);
+    navigate('/login');
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f3f0ec] text-foreground dark:bg-[#1b1310]">
+      {/* Desktop: the menu stays on screen so it never has to be reopened */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] border-r border-white/60 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-black/40 lg:block">
+        <SidebarBody onRequestLogout={() => setShowLogoutModal(true)} />
+      </aside>
+
+      {/* Phone: a thin bar, and the menu slides over the page */}
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-white/60 bg-white/85 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-black/60 lg:hidden">
+        <Link to="/products" className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-primary via-primary-glow to-secondary">
+            <img src={ritzyardLogo} alt="RitzYard logo" className="h-6 w-6 object-contain" />
+          </span>
+          <span className="truncate text-sm font-semibold tracking-tight notranslate">
+            <span className="text-primary">ritz</span>
+            <span className="text-[#452a21] dark:text-white"> yard</span>
+            <span className="ml-2 text-xs font-medium text-muted-foreground">Supplier</span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-expanded={drawerOpen}
+          aria-label="Open menu"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 text-primary transition-colors hover:bg-primary/5"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      </header>
+
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/45" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
+          <div className="absolute inset-y-0 left-0 w-[86%] max-w-[300px] border-r border-white/60 bg-[#f7f4f1] shadow-2xl dark:bg-[#211713] dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close menu"
+              className="absolute right-3 top-3.5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-primary/5 hover:text-foreground"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <SidebarBody onNavigate={() => setDrawerOpen(false)} onRequestLogout={() => { setDrawerOpen(false); setShowLogoutModal(true); }} />
+          </div>
+        </div>
+      )}
+
+      <div className="flex min-h-screen flex-col lg:pl-[264px]">
+        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <SupplierFooter />
+      </div>
+
+      <LogoutModal
+        isOpen={showLogoutModal}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setShowLogoutModal(false)}
+      />
+    </div>
+  );
+};
+
+export { SidebarBody, SupplierFooter };
 export default SupplierShell;

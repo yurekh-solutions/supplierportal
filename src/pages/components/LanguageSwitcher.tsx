@@ -4,7 +4,7 @@ import { Globe, ChevronDown } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
 import { applyTranslation } from '@/lib/translationUtils';
 
-const LanguageSwitcher = () => {
+const LanguageSwitcher = ({ dropUp = false }: { dropUp?: boolean }) => {
   const { i18n, t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -36,7 +36,7 @@ const LanguageSwitcher = () => {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-gray-900 border-2 border-primary/30 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 z-50">
+        <div className={`absolute right-0 w-48 bg-white dark:bg-gray-900 border-2 border-primary/30 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 z-50 ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'}`}>
           <div className="p-2">
             {languages.map((lang) => (
               <button
