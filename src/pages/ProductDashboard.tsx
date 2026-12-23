@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Plus, Edit, Trash2, Eye, Package, TrendingUp, LogOut, MessageSquare, CheckCircle, Settings, CreditCard, X, Search, BarChart3, PieChart, DollarSign, AlertCircle, Clock, ShoppingBag, TrendingDown, Activity, Zap, Target, Star } from 'lucide-react';
-import ritzLogo from "@/assets/ritz.png";
+import { useNavigate, Link } from 'react-router-dom';
+import { Plus, Edit, Trash2, Eye, Package, TrendingUp, LogOut, MessageSquare, CheckCircle, Settings, CreditCard, X, Search, BarChart3, PieChart, DollarSign, AlertCircle, Clock, ShoppingBag, TrendingDown, Activity, Target, Star, LayoutDashboard, User, FileSpreadsheet, Boxes, UploadCloud, ArrowRight } from 'lucide-react';
 import { products as predefinedProducts } from '../data';
 import { Button } from '@/pages/components/ui/button';
 import { Input } from '@/pages/components/ui/input';
@@ -11,8 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/pag
 import { Badge } from '@/pages/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/pages/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/pages/components/ui/select';
-import LanguageSwitcher from './components/LanguageSwitcher';
-import AIInsightsPanel from '@/components/AIInsightsPanel';
+import SupplierShell from './components/SupplierShell';
 import ProductDetailModal from '@/components/ProductDetailModal';
 import LogoutModal from '@/components/LogoutModal';
 import { useToast } from '@/hooks/use-toast';
@@ -75,6 +73,8 @@ const SupplierProductDashboard = () => {
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [availableSubcategories, setAvailableSubcategories] = useState<Subcategory[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  // The dashboard is three panels, not one long scroll.
+  const [dashboardTab, setDashboardTab] = useState<'overview' | 'products' | 'leads'>('overview');
   const [aiSuggestions, setAiSuggestions] = useState<any>(null);
   const [loadingAI, setLoadingAI] = useState(false);
 
@@ -223,16 +223,16 @@ const getRecommendedProducts = () => {
     }
   };
 
-  // Score a lead: Hot / Warm / Cold
+  // Priority for a lead, from the value and freshness of the inquiry
   const scoreLead = (inq: any): { label: string; color: string; bg: string; dot: string } => {
     const budget = parseFloat(String(inq.budget || '').replace(/[^0-9.]/g, '')) || 0;
     const qty    = parseFloat(String(inq.quantity || '').replace(/[^0-9.]/g, '')) || 0;
     const isNew  = inq.status === 'new' || !inq.status;
     if (budget > 50000 || qty > 500 || isNew)
-      return { label: '🔥 Hot',  color: '#b91c1c', bg: '#fef2f2', dot: '#ef4444' };
+      return { label: 'High priority', color: '#b91c1c', bg: '#fef2f2', dot: '#ef4444' };
     if (budget > 10000 || qty > 100)
-      return { label: '🌡️ Warm', color: '#92400e', bg: '#fffbeb', dot: '#f59e0b' };
-    return   { label: '❄️ Cold', color: '#1e3a5f', bg: '#eff6ff', dot: '#3b82f6' };
+      return { label: 'Medium priority', color: '#92400e', bg: '#fffbeb', dot: '#f59e0b' };
+    return   { label: 'Low priority', color: '#1e3a5f', bg: '#eff6ff', dot: '#3b82f6' };
   };
 
   // Handle tool click and send to API
@@ -528,10 +528,9 @@ Does this look good? Reply YES to save or NO to edit.`);
           });
 
           const data = await response.json();
-          console.log('Auto-reply response:', { status: response.status, data });
           if (data.success) {
             setTimeout(() => {
-              addBotMessage('✅ Auto-reply saved successfully! Your response will now be sent automatically when customers inquire about ' + autoReplyConfig.messageType + '.');
+              addBotMessage('Auto-reply saved. Your response will now be sent automatically when customers inquire about ' + autoReplyConfig.messageType + '.');
               setTimeout(() => {
                 addBotMessage('Would you like to set up another auto-reply? Reply YES or NO.');
                 setAutoReplyStep('menu');
@@ -1405,21 +1404,6 @@ Does this look good? Reply YES to save or NO to edit.`);
       });
       const data = await response.json();
       if (data.success) {
-        console.log('📄 API Response - Total products:', data.data?.length);
-        data.data?.forEach((p: any) => {
-          console.log(`📸 Product: ${p.name}`);
-          console.log(`   Image field exists: ${!!p.image}`);
-          console.log(`   Image value: "${p.image}"`);
-          console.log(`   Image length: ${p.image?.length || 0}`);
-          if (p.image && p.image.length > 0) {
-            const isCloudinary = p.image.includes('cloudinary.com') || p.image.includes('res.cloudinary.com');
-            const isRelative = p.image.startsWith('/');
-            const isHttp = p.image.startsWith('http');
-            console.log(`   Is Cloudinary: ${isCloudinary}`);
-            console.log(`   Is Relative path: ${isRelative}`);
-            console.log(`   Is HTTP(S): ${isHttp}`);
-          }
-        });
         setProducts(data.data);
       }
     } catch (error) {
@@ -1530,24 +1514,16 @@ Does this look good? Reply YES to save or NO to edit.`);
     setShowLogoutModal(false);
   };
 
+  // Plain words a supplier understands, instead of raw database statuses.
   const getStatusBadge = (status: string) => {
-    const variants = {
-      pending: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border border-yellow-200/50',
-      active: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200/50',
-      inactive: 'bg-gray-50 dark:bg-gray-900/20 text-gray-700 dark:text-gray-400 border border-gray-200/50',
-      rejected: 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200/50',
+    const variants: Record<string, { style: string; label: string }> = {
+      pending: { style: 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border border-amber-200/50', label: 'In review' },
+      active: { style: 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200/50', label: 'Live' },
+      inactive: { style: 'bg-gray-50 dark:bg-gray-900/20 text-gray-700 dark:text-gray-400 border border-gray-200/50', label: 'Inactive' },
+      rejected: { style: 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200/50', label: 'Needs update' },
     };
-    return <Badge className={`${variants[status as keyof typeof variants]} capitalize font-medium px-3 py-1`}>{status}</Badge>;
-  };
-
-  const getCategoryColor = (category: string) => {
-    const colors: Record<string, { bg: string; text: string; border: string; icon: string }> = {
-      'mild-steel': { bg: 'from-slate-500 to-slate-600', text: 'text-slate-700', border: 'border-slate-300', icon: '⚙️' },
-      'stainless-steel': { bg: 'from-gray-400 to-gray-500', text: 'text-gray-700', border: 'border-gray-300', icon: '🔩' },
-      'construction': { bg: 'from-orange-500 to-amber-600', text: 'text-orange-700', border: 'border-orange-300', icon: '🏗️' },
-      'electrical': { bg: 'from-yellow-500 to-amber-500', text: 'text-yellow-700', border: 'border-yellow-300', icon: '⚡' },
-    };
-    return colors[category] || { bg: 'from-primary to-secondary', text: 'text-primary', border: 'border-primary', icon: '📦' };
+    const entry = variants[status] || { style: 'bg-gray-50 dark:bg-gray-900/20 text-gray-700 dark:text-gray-400 border border-gray-200/50', label: status };
+    return <Badge className={`${entry.style} px-2.5 py-0.5 text-xs font-medium capitalize`}>{entry.label}</Badge>;
   };
 
   // Analytics calculations with AI insights
@@ -1569,11 +1545,11 @@ Does this look good? Reply YES to save or NO to edit.`);
       return acc;
     }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1])[0]?.[0] || 'N/A',
     recommendations: [
-      analytics.pending > 5 ? '⚡ High pending items - Consider reviewing product details' : null,
-      analytics.active === 0 && analytics.total > 0 ? '🎯 No active products - Follow up with admin team' : null,
-      analytics.total < 5 ? '📦 Add more products to increase visibility' : null,
-      analytics.rejected > 0 ? '🔍 Review rejected items and resubmit with corrections' : null,
-    ].filter(Boolean),
+      analytics.pending > 5 ? 'High number of items in review - recheck their details and photos' : null,
+      analytics.active === 0 && analytics.total > 0 ? 'No live listings yet - follow up with our team on the pending ones' : null,
+      analytics.total < 5 ? 'Add more products so buyers can find you' : null,
+      analytics.rejected > 0 ? 'Fix the rejected listings and resubmit them' : null,
+    ].filter(Boolean) as string[],
   };
 
   const categoryBreakdown = products.reduce((acc, product) => {
@@ -1581,6 +1557,9 @@ Does this look good? Reply YES to save or NO to edit.`);
     acc[category] = (acc[category] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
+
+  // Longest bar in the category widget, so the others read against it.
+  const maxCategoryCount = Math.max(1, ...Object.values(categoryBreakdown));
 
   const filteredProducts = products.filter(product => {
     const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -1591,448 +1570,362 @@ Does this look good? Reply YES to save or NO to edit.`);
   });
 
   return (
-    <div className="min-h-screen bg-[#f3f0ec] relative overflow-hidden">
-      {/* Animated Background - Match Login Page */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/10"></div>
-        <div className="absolute top-20 left-10 w-96 h-96 bg-gradient-to-br from-primary/30 to-primary-glow/20 rounded-full blur-3xl opacity-60 animate-float"></div>
-        <div className="absolute top-40 right-20 w-[500px] h-[500px] bg-gradient-to-br from-secondary/25 to-primary/15 rounded-full blur-3xl opacity-50 animate-float" style={{animationDelay: '2s'}}></div>
-        <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-gradient-to-br from-primary-glow/30 to-secondary/20 rounded-full blur-3xl opacity-40 animate-float" style={{animationDelay: '4s'}}></div>
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
-      </div>
-
-      {/* Header */}
-      <div className="glass-card border-b-2 border-white/20 backdrop-blur-2xl sticky top-0 z-50 shadow-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-primary-glow to-secondary flex items-center justify-center shadow-xl animate-glow-pulse overflow-hidden">
-                <img src={ritzLogo} alt="RitzYard logo" className="w-10 h-10 object-contain" />
-              </div>
-              <div>
-                <h1 className="type-page-title text-gradient">Supplier Portal</h1>
-                {/* <p className="text-muted-foreground text-sm">{user.companyName || 'Business Ventures'}</p> */}
-              </div>
-            </div>
-            <div className="flex gap-3 items-center flex-col sm:flex-row">
-              <LanguageSwitcher />
-              <Button
-                className="bg-gradient-to-r from-primary to-secondary text-white font-semibold hover:shadow-xl hover:scale-105 transition-all"
-                onClick={handleLogoutClick}
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Logout
-              </Button>
-            </div>
-          </div>
+    <SupplierShell>
+      {/* Who you are, and the two things you do most */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-primary">Supplier dashboard</p>
+          <h1 className="type-page-title mt-1 truncate">{user?.companyName || 'My business'}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {analytics.total} listing{analytics.total === 1 ? '' : 's'} · {analytics.active} live · {analytics.pending} waiting on our team
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/profile"><Button variant="outline" className="border-primary/25 text-primary hover:bg-primary/5"><User className="mr-2 h-4 w-4" />My profile</Button></Link>
+          <Link to="/products/add"><Button className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white"><Plus className="mr-2 h-4 w-4" />Add product</Button></Link>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 relative z-10">
-        {/* Supplier Profile Card */}
-        <div className="glass-card border-2 border-white/30 p-4 sm:p-6 rounded-xl sm:rounded-2xl backdrop-blur-2xl hover:shadow-xl transition-all duration-300 mb-6 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5"></div>
-          <div className="relative z-10">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-6">
-              {/* Profile Section */}
-              <div className="flex items-center gap-3 sm:gap-4 flex-1 w-full">
-                {/* Logo or Initial Avatar with Edit Option */}
-                <div className="relative group">
-                  {user?.logo ? (
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl shadow-lg flex-shrink-0 overflow-hidden bg-white">
-                      <img 
-                        src={getFixedImageUrl(user.logo)} 
-                        alt={user?.companyName || 'Company Logo'}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          // Fallback to initial if logo fails to load
-                          const target = e.target as HTMLImageElement;
-                          target.style.display = 'none';
-                          if (target.nextElementSibling) {
-                            (target.nextElementSibling as HTMLElement).style.display = 'flex';
-                          }
-                        }}
-                      />
-                      <div className="w-full h-full rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center" style={{display: 'none'}}>
-                        <span className="text-white font-semibold text-lg sm:text-xl">{user?.companyName?.charAt(0) || 'S'}</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg flex-shrink-0">
-                      <span className="text-white font-semibold text-lg sm:text-xl">{user?.companyName?.charAt(0) || 'S'}</span>
-                    </div>
-                  )}
-                  {/* Edit Profile Button - Always visible */}
-                  <button 
-                    onClick={() => navigate('/profile')}
-                    className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center shadow-md hover:bg-primary/90 hover:scale-110 transition-all"
-                    title="Edit Profile"
-                  >
-                    <Edit className="w-3 h-3" />
-                  </button>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h2 className="text-lg sm:text-xl font-semibold text-foreground mb-1 truncate max-w-full">{user?.companyName || 'Business Ventures'}</h2>
-                  <div className="flex flex-wrap gap-2 sm:gap-3 text-xs text-muted-foreground">
-                    {user?.email && <span className="truncate">📧 {user.email}</span>}
-                    {user?.phone && <span className="truncate">📞 {user.phone}</span>}
-                  </div>
-                  <div className="flex flex-wrap gap-2 sm:gap-3 text-xs text-muted-foreground mt-1">
-                    <span className="truncate">📊 {analytics.total} Products</span>
-                    <span className="truncate">✅ {aiInsights.approvalRate}% Success</span>
-                  </div>
-                </div>
+      {/* Sections */}
+      <div
+        role="tablist"
+        aria-label="Dashboard sections"
+        className="mt-6 flex gap-1 overflow-x-auto rounded-2xl border border-white/60 bg-white/70 p-1 backdrop-blur-xl [scrollbar-width:none] dark:border-white/10 dark:bg-white/5"
+      >
+        {[
+          { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+          { key: 'products', label: 'My products', icon: Package, count: analytics.total },
+          { key: 'leads', label: 'Buyer leads', icon: Target, count: liveLeads.length },
+        ].map(tab => {
+          const Icon = tab.icon;
+          const active = dashboardTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              onClick={() => setDashboardTab(tab.key as typeof dashboardTab)}
+              className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-colors ${
+                active ? 'bg-primary/10 text-primary ring-1 ring-primary/20' : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.label}
+              {'count' in tab && tab.count !== undefined && tab.count > 0 && (
+                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">{tab.count}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 space-y-6">
+        {dashboardTab === 'overview' && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+            {/* The numbers a supplier checks first */}
+            {[
+              { label: 'Total listings', value: analytics.total, hint: 'Submitted by you', dot: 'bg-slate-400' },
+              { label: 'Live', value: analytics.active, hint: 'Visible to buyers', dot: 'bg-emerald-500' },
+              { label: 'In review', value: analytics.pending, hint: 'With our team', dot: 'bg-amber-500' },
+              { label: 'Needs update', value: analytics.rejected, hint: 'Fix and resubmit', dot: 'bg-red-500' },
+              { label: 'Approval rate', value: `${aiInsights.approvalRate}%`, hint: 'Live of total', dot: 'bg-primary' },
+              { label: 'Buyer leads', value: liveLeads.length, hint: 'On the Buyer leads tab', dot: 'bg-sky-500' },
+            ].map((tile) => (
+              <div key={tile.label} className="rounded-3xl border border-white/60 bg-white/70 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
+                <p className="type-label flex items-center gap-2 text-muted-foreground">
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${tile.dot}`} />{tile.label}
+                </p>
+                <p className="type-stat mt-2">{tile.value}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{tile.hint}</p>
               </div>
-              
-              {/* Quick Stats */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-4 w-full md:w-auto">
-                <div className="text-center glass-card border border-white/20 p-2 sm:p-3 rounded-lg">
-                  <p className="type-stat text-primary">{analytics.total}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Products</p>
-                </div>
-                <div className="text-center glass-card border border-white/20 p-2 sm:p-3 rounded-lg">
-                  <p className="type-stat text-green-600">{aiInsights.approvalRate}%</p>
-                  <p className="text-xs text-muted-foreground mt-1">Approval</p>
-                </div>
-                <div className="text-center glass-card border border-white/20 p-2 sm:p-3 rounded-lg">
-                  <p className="type-stat text-yellow-600">{analytics.pending}</p>
-                  <p className="text-xs text-muted-foreground mt-1">Pending</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+            ))}
 
-        {/* AI-Powered Insights */}
-        <AIInsightsPanel />
-
-        {/* Compact Analytics - Single Row - Enhanced Design */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
-          {/* Total Products */}
-          <div className="glass-card border-2 border-white/30 p-3 sm:p-5 rounded-lg sm:rounded-xl backdrop-blur-2xl hover:shadow-lg transition-all duration-300 group relative overflow-hidden bg-gradient-to-br from-slate-50/50 to-slate-100/30 dark:from-slate-900/30 dark:to-slate-800/20">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-secondary/8 group-hover:from-primary/12 group-hover:to-secondary/12 transition-colors duration-300"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-2 sm:mb-3">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
-                  <Package className="w-4 h-4 text-white" />
-                </div>
-                <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide hidden sm:block">Total</p>
-              </div>
-              <p className="type-stat text-gradient bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">{analytics.total}</p>
-              <p className="text-xs text-muted-foreground mt-1 sm:mt-2">Products</p>
-            </div>
-          </div>
-
-          {/* Active */}
-          <div className="glass-card border-2 border-white/30 p-5 rounded-xl backdrop-blur-2xl hover:shadow-lg transition-all duration-300 group relative overflow-hidden bg-gradient-to-br from-green-50/50 to-emerald-100/30 dark:from-green-900/20 dark:to-emerald-800/10">
-            <div className="absolute inset-0 bg-gradient-to-br from-green-500/8 via-transparent to-emerald-500/8 group-hover:from-green-500/12 group-hover:to-emerald-500/12 transition-colors duration-300"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
-                  <CheckCircle className="w-4 h-4 text-white" />
-                </div>
-                <p className="text-xs text-green-700 dark:text-green-400 font-semibold uppercase tracking-wide">Active</p>
-              </div>
-              <p className="type-stat text-green-600 dark:text-green-400">{analytics.active}</p>
-              <p className="text-xs text-green-700/70 dark:text-green-400/70 mt-2">Published</p>
-            </div>
-          </div>
-
-          {/* Pending */}
-          <div className="glass-card border-2 border-white/30 p-5 rounded-xl backdrop-blur-2xl hover:shadow-lg transition-all duration-300 group relative overflow-hidden bg-gradient-to-br from-yellow-50/50 to-orange-100/30 dark:from-yellow-900/20 dark:to-orange-800/10">
-            <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/8 via-transparent to-orange-500/8 group-hover:from-yellow-500/12 group-hover:to-orange-500/12 transition-colors duration-300"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-yellow-500 to-orange-600 flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
-                  <Clock className="w-4 h-4 text-white" />
-                </div>
-                <p className="text-xs text-yellow-700 dark:text-yellow-400 font-semibold uppercase tracking-wide">Pending</p>
-              </div>
-              <p className="type-stat text-yellow-600 dark:text-yellow-400">{analytics.pending}</p>
-              <p className="text-xs text-yellow-700/70 dark:text-yellow-400/70 mt-2">In Review</p>
-            </div>
-          </div>
-
-          {/* Rejected */}
-          <div className="glass-card border-2 border-white/30 p-5 rounded-xl backdrop-blur-2xl hover:shadow-lg transition-all duration-300 group relative overflow-hidden bg-gradient-to-br from-red-50/50 to-pink-100/30 dark:from-red-900/20 dark:to-pink-800/10">
-            <div className="absolute inset-0 bg-gradient-to-br from-red-500/8 via-transparent to-pink-500/8 group-hover:from-red-500/12 group-hover:to-pink-500/12 transition-colors duration-300"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
-                  <AlertCircle className="w-4 h-4 text-white" />
-                </div>
-                <p className="text-xs text-red-700 dark:text-red-400 font-semibold uppercase tracking-wide">Rejected</p>
-              </div>
-              <p className="type-stat text-red-600 dark:text-red-400">{analytics.rejected}</p>
-              <p className="text-xs text-red-700/70 dark:text-red-400/70 mt-2">Needs Update</p>
-            </div>
-          </div>
-
-          {/* Approval Rate - Premium Highlight */}
-          <div className="glass-card border-2 border-primary/40 p-5 rounded-xl backdrop-blur-2xl hover:shadow-lg transition-all duration-300 group relative overflow-hidden bg-gradient-to-br from-primary/10 via-purple-500/5 to-secondary/10 dark:from-primary/20 dark:to-secondary/20">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 group-hover:from-primary/15 group-hover:to-secondary/15 transition-colors duration-300"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300 animate-pulse">
-                  <Target className="w-4 h-4 text-white" />
-                </div>
-                <p className="text-xs text-primary font-semibold uppercase tracking-wide">Success Rate</p>
-              </div>
-              <p className="type-stat text-primary">{aiInsights.approvalRate}%</p>
-              <p className="text-xs text-primary/70 mt-2">Approval Rate</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Animated Progress Overview */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          {/* Status Progress Bars */}
-          <div className="glass-card border-2 border-white/30 p-5 rounded-2xl backdrop-blur-2xl hover:shadow-xl transition-all duration-300 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Activity className="w-5 h-5 text-primary" />
-                </div>
-                <h3 className="type-section-title text-foreground">Status Distribution</h3>
-              </div>
-              
-              <div className="space-y-4">
-                {/* Active Progress */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                      <span className="text-muted-foreground font-medium">Active</span>
-                    </div>
-                    <span className="font-semibold text-foreground">{analytics.active} / {analytics.total}</span>
-                  </div>
-                  <div className="w-full bg-muted/30 rounded-full h-2.5 overflow-hidden">
-                    <div 
-                      className="h-full bg-gradient-to-r from-green-500 to-emerald-500 rounded-full transition-all duration-1000 ease-out animate-in slide-in-from-left"
-                      style={{width: `${analytics.total > 0 ? (analytics.active / analytics.total) * 100 : 0}%`}}
-                    ></div>
-                  </div>
-                </div>
-
-                {/* Pending Progress */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" style={{animationDelay: '0.2s'}}></div>
-                      <span className="text-muted-foreground font-medium">Pending Review</span>
-                    </div>
-                    <span className="font-semibold text-foreground">{analytics.pending} / {analytics.total}</span>
-                  </div>
-                  <div className="w-full bg-muted/30 rounded-full h-2.5 overflow-hidden">
-                    <div 
-                      className="h-full bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full transition-all duration-1000 ease-out animate-in slide-in-from-left"
-                      style={{width: `${analytics.total > 0 ? (analytics.pending / analytics.total) * 100 : 0}%`, animationDelay: '0.2s'}}
-                    ></div>
-                  </div>
-                </div>
-
-                {/* Rejected Progress */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" style={{animationDelay: '0.4s'}}></div>
-                      <span className="text-muted-foreground font-medium">Rejected</span>
-                    </div>
-                    <span className="font-semibold text-foreground">{analytics.rejected} / {analytics.total}</span>
-                  </div>
-                  <div className="w-full bg-muted/30 rounded-full h-2.5 overflow-hidden">
-                    <div 
-                      className="h-full bg-gradient-to-r from-red-500 to-pink-500 rounded-full transition-all duration-1000 ease-out animate-in slide-in-from-left"
-                      style={{width: `${analytics.total > 0 ? (analytics.rejected / analytics.total) * 100 : 0}%`, animationDelay: '0.4s'}}
-                    ></div>
-                  </div>
-                </div>
-
-                {/* Inactive Progress */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-gray-500 animate-pulse" style={{animationDelay: '0.6s'}}></div>
-                      <span className="text-muted-foreground font-medium">Inactive</span>
-                    </div>
-                    <span className="font-semibold text-foreground">{analytics.inactive} / {analytics.total}</span>
-                  </div>
-                  <div className="w-full bg-muted/30 rounded-full h-2.5 overflow-hidden">
-                    <div 
-                      className="h-full bg-gradient-to-r from-gray-500 to-slate-500 rounded-full transition-all duration-1000 ease-out animate-in slide-in-from-left"
-                      style={{width: `${analytics.total > 0 ? (analytics.inactive / analytics.total) * 100 : 0}%`, animationDelay: '0.6s'}}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Actions & Top Category */}
-          <div className="glass-card border-2 border-white/30 p-5 rounded-2xl backdrop-blur-2xl hover:shadow-xl transition-all duration-300 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5"></div>
-            <div className="relative z-10">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Zap className="w-5 h-5 text-primary" />
-                </div>
-                <h3 className="type-section-title text-foreground">Quick Insights</h3>
-              </div>
-
-              <div className="space-y-4">
-                {/* Top Category */}
-                <div className="glass-card border border-white/20 p-4 rounded-xl hover:border-primary/30 transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs text-muted-foreground font-medium">Top Category</p>
-                    <TrendingUp className="w-4 h-4 text-green-500" />
-                  </div>
-                  <p className="text-lg font-semibold text-foreground capitalize">{aiInsights.topCategory.replace('-', ' ')}</p>
-                </div>
-
-                {/* Pending Alert */}
-                {analytics.pending > 0 && (
-                  <div className="glass-card border border-yellow-200/50 bg-yellow-50/30 p-4 rounded-xl">
-                    <div className="flex items-start gap-3">
-                      <Clock className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-semibold text-yellow-800 mb-1">Pending Approval</p>
-                        <p className="text-xs text-yellow-700">{analytics.pending} product{analytics.pending > 1 ? 's' : ''} awaiting admin review</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Quick Action Button */}
-                <Button
-                  onClick={() => navigate('/products/add')}
-                  className="w-full bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-105 text-white font-semibold transition-all duration-300 rounded-xl"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add New Product
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Business Automation Suite - Dynamic Tools */}
-        <div className="glass-card border-2 border-white/30 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 rounded-3xl p-8 backdrop-blur-3xl overflow-hidden relative mb-8">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5"></div>
-          <div className="relative z-10">
-            {/* Header - Synced with RitzYard */}
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg">
-                  <Zap className="w-7 h-7 text-white" />
-                </div>
+            {/* How the catalogue is split */}
+            <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:col-span-2 lg:col-span-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Activity className="h-4 w-4" />
+                </span>
                 <div>
-                  <h3 className="type-section-title text-gradient text-foreground">Business Automation Suite</h3>
-                  <p className="text-sm text-muted-foreground mt-1">Smart tools to save time, boost sales, and scale your business</p>
+                  <h2 className="type-section-title">Listing status</h2>
+                  <p className="text-sm text-muted-foreground">
+                    How your {analytics.total} listing{analytics.total === 1 ? '' : 's'} are split.
+                  </p>
                 </div>
               </div>
-            </div>
 
-            {/* Tools Grid */}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {/* Tool 1: Auto Reply Manager - hidden */}
-
-              {/* Tool 2: Lead Scoring */}
-              <button
-                onClick={() => navigate('/automation/lead-scoring')}
-                className="glass-card border-2 border-white/30 rounded-2xl p-5 hover:border-green-500/50 hover:shadow-xl hover:scale-105 transition-all duration-300 backdrop-blur-xl bg-white/20 dark:bg-white/5 group cursor-pointer text-left w-full"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center group-hover:bg-green-500/30 transition-colors flex-shrink-0">
-                    <Target className="w-5 h-5 text-green-600" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-foreground mb-1">Buyer Leads</h4>
-                    <p className="text-xs text-muted-foreground mb-3">Buyers who asked for your product</p>
-                    <div className="flex items-center gap-1 text-xs text-green-600 font-semibold">
-                      <span>Reply fast to win the order</span>
+              <div className="mt-5 space-y-4">
+                {[
+                  { label: 'Live', value: analytics.active, color: 'bg-emerald-500' },
+                  { label: 'In review', value: analytics.pending, color: 'bg-amber-500' },
+                  { label: 'Needs update', value: analytics.rejected, color: 'bg-red-500' },
+                  { label: 'Inactive', value: analytics.inactive, color: 'bg-slate-400' },
+                ].map((row) => (
+                  <div key={row.label}>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="flex items-center gap-2 text-muted-foreground">
+                        <span className={`h-2 w-2 rounded-full ${row.color}`} />
+                        {row.label}
+                      </span>
+                      <span className="font-medium text-foreground">{row.value} of {analytics.total}</span>
+                    </div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted/40">
+                      <div
+                        className={`h-full rounded-full ${row.color} transition-all duration-500`}
+                        style={{ width: `${analytics.total > 0 ? (row.value / analytics.total) * 100 : 0}%` }}
+                      />
                     </div>
                   </div>
-                </div>
-              </button>
+                ))}
+              </div>
+            </section>
 
-              {/* Tool 3: My Orders - the page where the supplier accepts and sends an order */}
-              <button
-                onClick={() => navigate('/orders')}
-                className="glass-card border-2 border-white/30 rounded-2xl p-5 hover:border-purple-500/50 hover:shadow-xl hover:scale-105 transition-all duration-300 backdrop-blur-xl bg-white/20 dark:bg-white/5 group cursor-pointer text-left w-full"
-              >
+            {/* The one thing to do next */}
+            <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:col-span-2 lg:col-span-2">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <CheckCircle className="h-4 w-4" />
+                </span>
+                <h2 className="type-section-title">What to do next</h2>
+              </div>
+
+              <ul className="mt-4 space-y-3">
+                {aiInsights.recommendations.length === 0 && (
+                  <li className="text-sm text-muted-foreground">
+                    Nothing is waiting on you right now. Keep your stock numbers current so buyers see real availability.
+                  </li>
+                )}
+                {aiInsights.recommendations.map((step) => (
+                  <li key={step} className="flex gap-3 rounded-2xl border border-white/60 bg-white/60 p-3 text-sm dark:border-white/10 dark:bg-white/5">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">&#10003;</span>
+                    <span className="text-foreground">{step}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link to="/products/add" className="mt-4 block">
+                <Button className="w-full bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">
+                  <Plus className="mr-2 h-4 w-4" /> Add a product
+                </Button>
+              </Link>
+            </section>
+
+            {/* Analytics: where the catalogue actually sits */}
+            <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:col-span-2 lg:col-span-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <PieChart className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="type-section-title">Listings by category</h2>
+                  <p className="text-sm text-muted-foreground">Where your catalogue is thick and where it is thin.</p>
+                </div>
+              </div>
+
+              {analytics.total === 0 ? (
+                <p className="mt-4 text-sm text-muted-foreground">Add a few listings and this shows how they spread across categories.</p>
+              ) : (
+                <ul className="mt-5 space-y-4">
+                  {Object.entries(categoryBreakdown)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5)
+                    .map(([name, count]) => (
+                      <li key={name}>
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                          <span className="truncate capitalize text-muted-foreground">{name.replace('-', ' ')}</span>
+                          <span className="shrink-0 font-medium text-foreground">{count} · {Math.round((count / analytics.total) * 100)}%</span>
+                        </div>
+                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted/40">
+                          <div
+                            className="h-full rounded-full bg-primary/70 transition-all duration-500"
+                            style={{ width: `${(count / maxCategoryCount) * 100}%` }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </section>
+
+            {/* Analytics: the leads that came in */}
+            <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:col-span-2 lg:col-span-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Target className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="type-section-title">Latest buyer leads</h2>
+                  <p className="text-sm text-muted-foreground">Recent inquiries that match what you list.</p>
+                </div>
+              </div>
+
+              {leadsLoading ? (
+                <p className="mt-4 text-sm text-muted-foreground">Loading your leads...</p>
+              ) : liveLeads.length === 0 ? (
+                <p className="mt-4 text-sm text-muted-foreground">No buyer has asked for your products yet. More live listings mean more leads.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-white/60 dark:divide-white/10">
+                  {liveLeads.slice(0, 4).map((inq, idx) => {
+                    const score = scoreLead(inq);
+                    return (
+                      <li key={inq._id || idx} className="flex items-center justify-between gap-3 py-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-foreground">{inq.productName}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {inq.buyerName}{inq.quantity ? ` · ${inq.quantity} ${inq.unit || ''}` : ''}
+                          </p>
+                        </div>
+                        <span
+                          className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium"
+                          style={{ backgroundColor: score.bg, color: score.color }}
+                        >
+                          {score.label}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <Link to="/automation/lead-scoring" className="mt-4 block">
+                <Button variant="outline" size="sm" className="w-full border-primary/25 text-primary hover:bg-primary/5">
+                  View all leads <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </section>
+
+            {/* List your whole catalogue without typing it */}
+            <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:col-span-2 lg:col-span-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center group-hover:bg-purple-500/30 transition-colors flex-shrink-0">
-                    <ShoppingBag className="w-5 h-5 text-purple-600" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-foreground mb-1">My Orders</h4>
-                    <p className="text-xs text-muted-foreground mb-3">Say yes to an order, then tell us what you sent</p>
-                    <div className="flex items-center gap-1 text-xs text-purple-600 font-semibold">
-                      <span>Stock updates when you send</span>
-                    </div>
-                  </div>
-                </div>
-              </button>
-
-              {/* Tool 4: Inventory Management */}
-              <button
-                onClick={() => navigate('/automation/smart-inventory')}
-                className="glass-card border-2 border-white/30 rounded-2xl p-5 hover:border-amber-500/50 hover:shadow-xl hover:scale-105 transition-all duration-300 backdrop-blur-xl bg-white/20 dark:bg-white/5 group cursor-pointer text-left w-full"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center group-hover:bg-amber-500/30 transition-colors flex-shrink-0">
-                    <BarChart3 className="w-5 h-5 text-amber-600" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-foreground mb-1">My Stock</h4>
-                    <p className="text-xs text-muted-foreground mb-3">Add what you have, see what is left</p>
-                    <div className="flex items-center gap-1 text-xs text-amber-600 font-semibold">
-                      <span>Warning when stock goes low</span>
-                    </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <FileSpreadsheet className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="type-section-title">Bulk listing: Excel sheet or Tally export</h2>
+                    <p className="mt-0.5 max-w-2xl text-sm text-muted-foreground">
+                      Upload the sheet you already maintain. We read the rows, match the columns, and fill in your products and stock.
+                    </p>
                   </div>
                 </div>
-              </button>
+                <Link to="/automation/bulk-upload">
+                  <Button className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">
+                    <UploadCloud className="mr-2 h-4 w-4" /> Upload a sheet
+                  </Button>
+                </Link>
+              </div>
 
-              {/* Tool 5: Price Optimizer - hidden */}
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                {[
+                  { step: '1', title: 'Export your list', text: 'Your own Excel or CSV, or the items view from Tally exported to Excel or XML.' },
+                  { step: '2', title: 'Upload it here', text: 'We look for item name, group, quantity in hand and rate. Nothing saves before you see it.' },
+                  { step: '3', title: 'Check and confirm', text: 'New listings go for a quick review, and the quantities land in My Stock.' },
+                ].map((item) => (
+                  <div key={item.step} className="rounded-2xl border border-white/60 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{item.step}</span>
+                    <p className="mt-3 text-sm font-semibold text-foreground">{item.title}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{item.text}</p>
+                  </div>
+                ))}
+              </div>
 
-              {/* Tool 6: Analytics Hub - hidden */}
-            </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Tally runs on your own computer, so a website cannot read it live. For automatic stock updates we set up a small helper on your PC - tell our team and we will arrange it.
+              </p>
+            </section>
+
+            {/* Account details, kept short */}
+            <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:col-span-2 lg:col-span-2">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <User className="h-4 w-4" />
+                </span>
+                <h2 className="type-section-title">Your account</h2>
+              </div>
+              <dl className="mt-4 space-y-4">
+                {[
+                  { term: 'Company', value: user?.companyName || 'Add your company name', plain: true },
+                  { term: 'Email', value: user?.email || 'Not added', plain: true },
+                  { term: 'Phone', value: user?.phone || 'Not added', plain: true },
+                  { term: 'Top category', value: aiInsights.topCategory.replace('-', ' ') },
+                ].map((row) => (
+                  <div key={row.term} className="flex items-baseline justify-between gap-3 border-b border-white/60 pb-2 last:border-0 last:pb-0 dark:border-white/10">
+                    <dt className="type-label shrink-0 text-muted-foreground">{row.term}</dt>
+                    <dd className={`truncate text-right text-sm font-medium text-foreground ${row.plain ? '' : 'capitalize'}`}>{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link to="/profile" className="mt-4 block">
+                <Button variant="outline" size="sm" className="w-full border-primary/25 text-primary hover:bg-primary/5">
+                  Edit profile
+                </Button>
+              </Link>
+            </section>
+
+            {/* Everywhere else you go often */}
+            <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:col-span-2 lg:col-span-6">
+              <h2 className="type-section-title">Quick links</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { to: '/automation/smart-inventory', icon: Boxes, title: 'My Stock', text: 'Opening counts and corrections' },
+                  { to: '/orders', icon: ShoppingBag, title: 'My Orders', text: 'Accept orders and update dispatch' },
+                  { to: '/products/inquiries', icon: MessageSquare, title: 'Messages', text: 'Buyer questions and quotations' },
+                  { to: '/automation/lead-scoring', icon: Target, title: 'Buyer Leads', text: 'Buyers asking for your products' },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="group flex items-start gap-3 rounded-2xl border border-white/60 bg-white/60 p-4 transition-colors hover:border-primary/40 hover:bg-primary/5 dark:border-white/10 dark:bg-white/5"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-1 text-sm font-semibold text-foreground">
+                          {item.title}
+                          <ArrowRight className="h-3.5 w-3.5 text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+                        </span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">{item.text}</span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
           </div>
-        </div>
+        )}
 
-        {/* ─── YOUR LEADS ─── */}
-        <div className="glass-card border-2 border-white/30 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 rounded-3xl p-6 sm:p-8 backdrop-blur-3xl overflow-hidden relative mb-8">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5 pointer-events-none"></div>
-          <div className="relative z-10">
+      {dashboardTab === 'leads' && (<>
+        {/* Buyer leads matched to your listings */}
+        <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-lg backdrop-blur-xl sm:p-6 dark:border-white/10 dark:bg-white/5">
+          <div>
 
             {/* Section Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg flex-shrink-0">
-                  <Target className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-                </div>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Target className="h-4 w-4" />
+                </span>
                 <div>
-                  <h3 className="type-section-title text-gradient text-foreground">
+                  <h3 className="type-section-title text-foreground">
                     Your Leads
                     {liveLeads.length > 0 && (
-                      <span className="ml-2 text-sm font-semibold px-2.5 py-0.5 rounded-full text-white" style={{ background: 'linear-gradient(135deg,#c1482b,#e05a38)' }}>
+                      <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                         {liveLeads.length}
                       </span>
                     )}
                   </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">Buyer inquiries matched to your products — respond fast to win deals</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">Buyer inquiries matched to your listings. Priority follows the quantity, budget and how recently they asked.</p>
                 </div>
               </div>
-              <button
-                onClick={() => navigate('/products/inquiries')}
-                className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg hover:scale-105"
-                style={{ background: 'linear-gradient(135deg,#c1482b 0%,#e05a38 100%)' }}
-              >
-                <MessageSquare className="w-4 h-4" />
-                View All
-              </button>
+              <Link to="/products/inquiries">
+                <Button variant="outline" size="sm" className="border-primary/25 text-primary hover:bg-primary/5">
+                  <MessageSquare className="mr-1.5 h-3.5 w-3.5" /> View all
+                </Button>
+              </Link>
             </div>
 
             {/* Loading */}
@@ -2045,21 +1938,19 @@ Does this look good? Reply YES to save or NO to edit.`);
 
             {/* Empty State */}
             {!leadsLoading && liveLeads.length === 0 && (
-              <div className="text-center py-12 px-4 rounded-2xl bg-white/30 border border-white/20">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: '#ffe4d4' }}>
-                  <Target className="w-8 h-8" style={{ color: '#c1482b' }} />
-                </div>
-                <p className="font-semibold text-foreground">No leads yet</p>
-                <p className="text-xs text-muted-foreground mt-2 max-w-sm mx-auto">
-                  When buyers submit inquiries matching your products, they’ll appear here as scored leads.
+              <div className="rounded-2xl border border-white/60 bg-white/60 px-4 py-10 text-center dark:border-white/10 dark:bg-white/5">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Target className="h-5 w-5" />
+                </span>
+                <p className="mt-3 text-sm font-semibold text-foreground">No leads yet</p>
+                <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+                  When a buyer sends an inquiry that matches your listings, it shows up here as a lead.
                 </p>
-                <button
-                  onClick={() => navigate('/products/add')}
-                  className="mt-4 px-5 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:shadow-lg"
-                  style={{ background: 'linear-gradient(135deg,#c1482b 0%,#e05a38 100%)' }}
-                >
-                  + Add Products to Attract Buyers
-                </button>
+                <Link to="/products/add" className="mt-4 inline-block">
+                  <Button variant="outline" size="sm" className="border-primary/25 text-primary hover:bg-primary/5">
+                    <Plus className="mr-1.5 h-3.5 w-3.5" /> Add products
+                  </Button>
+                </Link>
               </div>
             )}
 
@@ -2082,66 +1973,58 @@ Does this look good? Reply YES to save or NO to edit.`);
                       <div
                         key={inq._id || idx}
                         onClick={() => navigate('/products/inquiries')}
-                        className="group cursor-pointer rounded-2xl border-2 p-4 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 relative overflow-hidden"
-                        style={{ borderColor: '#e8dcd0', backgroundColor: 'white' }}
+                        className="group flex cursor-pointer flex-col rounded-2xl border border-white/60 bg-white/80 p-4 transition-shadow hover:shadow-md dark:border-white/10 dark:bg-white/5"
                       >
-                        {/* Gradient accent bar */}
-                        <div className="absolute top-0 left-0 right-0 h-1 rounded-t-2xl" style={{ background: 'linear-gradient(90deg,#c1482b,#e05a38)' }}></div>
-
-                        {/* Top row: Score badge + time */}
-                        <div className="flex items-center justify-between mb-3">
+                        {/* Lead quality + age */}
+                        <div className="flex items-center justify-between gap-2">
                           <span
-                            className="text-xs font-semibold px-2.5 py-1 rounded-full"
+                            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
                             style={{ backgroundColor: score.bg, color: score.color }}
                           >
-                            <span className="inline-flex items-center gap-1">
-                              <span className="w-2 h-2 rounded-full inline-block" style={{ backgroundColor: score.dot }}></span>
-                              {score.label}
-                            </span>
+                            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: score.dot }} />
+                            {score.label}
                           </span>
-                          {timeAgo && <span className="text-[10px] text-muted-foreground">{timeAgo}</span>}
+                          {timeAgo && <span className="text-xs text-muted-foreground">{timeAgo}</span>}
                         </div>
 
-                        {/* Product name */}
-                        <h4 className="font-semibold text-sm text-foreground truncate mb-1 group-hover:text-primary transition-colors">
+                        {/* Product */}
+                        <h4 className="mt-3 truncate text-sm font-semibold text-foreground group-hover:text-primary">
                           {inq.productName}
                         </h4>
 
                         {/* Buyer */}
-                        <p className="text-xs text-muted-foreground mb-3 flex items-center gap-1">
-                          <Star className="w-3 h-3 flex-shrink-0" style={{ color: '#c1482b' }} />
+                        <p className="mt-1 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                          <User className="h-3 w-3 shrink-0" />
                           {inq.buyerName}{inq.buyerCompany && inq.buyerCompany !== 'Individual' ? ` · ${inq.buyerCompany}` : ''}
                         </p>
 
-                        {/* Stats row */}
-                        <div className="flex items-center gap-3 text-[11px] font-semibold mb-3">
-                          {inq.quantity && (
-                            <span className="flex items-center gap-1" style={{ color: '#1565c0' }}>
-                              <BarChart3 className="w-3 h-3" />
-                              {inq.quantity} {inq.unit || ''}
-                            </span>
-                          )}
-                          {inq.budget && (
-                            <span className="flex items-center gap-1" style={{ color: '#2e7d32' }}>
-                              <TrendingUp className="w-3 h-3" />
-                              ₹{inq.budget}
-                            </span>
-                          )}
-                          {inq.deliveryLocation && (
-                            <span className="text-muted-foreground truncate max-w-[80px]">
-                              📍 {inq.deliveryLocation}
-                            </span>
-                          )}
-                        </div>
+                        {/* What they want */}
+                        {(inq.quantity || inq.budget) && (
+                          <div className="mt-3 grid grid-cols-2 gap-2">
+                            {inq.quantity && (
+                              <div className="rounded-xl bg-muted/40 px-2.5 py-1.5 dark:bg-white/5">
+                                <p className="text-[11px] text-muted-foreground">Quantity</p>
+                                <p className="text-xs font-medium text-foreground">{inq.quantity} {inq.unit || ''}</p>
+                              </div>
+                            )}
+                            {inq.budget && (
+                              <div className="rounded-xl bg-muted/40 px-2.5 py-1.5 dark:bg-white/5">
+                                <p className="text-[11px] text-muted-foreground">Budget</p>
+                                <p className="text-xs font-medium text-foreground">₹{inq.budget}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {inq.deliveryLocation && (
+                          <p className="mt-2 truncate text-xs text-muted-foreground">Deliver to: {inq.deliveryLocation}</p>
+                        )}
 
                         {/* CTA */}
-                        <div
-                          className="w-full py-1.5 rounded-xl text-[11px] font-semibold text-white text-center group-hover:opacity-90 transition-all"
-                          style={{ background: 'linear-gradient(135deg,#c1482b 0%,#e05a38 100%)' }}
-                        >
-                          <MessageSquare className="w-3 h-3 inline mr-1 -mt-0.5" />
-                          Open Chat & Quote
-                        </div>
+                        <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                          Open chat and send a quote
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </span>
                       </div>
                     );
                   })}
@@ -2149,289 +2032,272 @@ Does this look good? Reply YES to save or NO to edit.`);
 
                 {/* Mobile View All */}
                 <div className="mt-4 sm:hidden">
-                  <button
-                    onClick={() => navigate('/products/inquiries')}
-                    className="w-full py-2.5 rounded-xl text-sm font-semibold text-white"
-                    style={{ background: 'linear-gradient(135deg,#c1482b 0%,#e05a38 100%)' }}
-                  >
-                    View All Leads →
-                  </button>
+                  <Link to="/products/inquiries">
+                    <Button variant="outline" className="w-full border-primary/25 text-primary hover:bg-primary/5">
+                      View all leads <ArrowRight className="ml-1.5 h-4 w-4" />
+                    </Button>
+                  </Link>
                 </div>
               </>
             )}
           </div>
-        </div>
+        </section>
 
+        </>
+      )}
+
+      {dashboardTab === 'products' && (<>
         {/* RitzYard AI Recommendations - Recommended by AI Products */}
-        <div className="glass-card border-2 border-white/30 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 rounded-3xl p-6 md:p-8 backdrop-blur-3xl overflow-hidden relative mb-12">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5"></div>
-          <div className="relative z-10">
-            {/* Header Section */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
-              <div className="flex items-center gap-3 sm:gap-4">
+        <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-lg backdrop-blur-xl sm:p-6 dark:border-white/10 dark:bg-white/5">
+          <div>
+            {/* Header */}
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Star className="h-4 w-4" />
+                </span>
                 <div>
-                  <h3 className="type-section-title text-gradient text-foreground flex items-center gap-2">Recommended by AI</h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">AI-powered recommendations based on your product additions</p>
+                  <h2 className="type-section-title">Recommended for you</h2>
+                  <p className="text-sm text-muted-foreground">Frequently requested items in the categories you already list. Tap one to fill the form.</p>
                 </div>
               </div>
             </div>
 
             {/* Content Section */}
             {loadingAI ? (
-              <div className="text-center py-12">
-                <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-3"></div>
-                <p className="text-muted-foreground text-sm sm:text-base">Analyzing your products for AI recommendations...</p>
+              <div className="py-10 text-center">
+                <div className="mx-auto mb-3 h-8 w-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin"></div>
+                <p className="text-sm text-muted-foreground">Loading recommendations...</p>
               </div>
             ) : products.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 animate-in fade-in">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {getRecommendedProducts().map((product) => (
                   <div
                     key={product.id}
                     onClick={() => handleAddProductWithAutofill(product)}
-                    className="group cursor-pointer rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 flex flex-col h-full bg-white"
-                    style={{ border: '2px solid #e8dcd0' }}
+                    className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-sm transition-shadow hover:shadow-md dark:border-white/10 dark:bg-white/5"
                   >
-                    {/* Image Container */}
-                    <div className="relative w-full overflow-hidden flex-shrink-0" style={{ height: '200px' }}>
+                    {/* Image */}
+                    <div className="relative h-36 w-full shrink-0 overflow-hidden bg-muted/30">
                       {product.image ? (
                         <img
                           src={product.image}
                           alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          className="h-full w-full object-cover"
                           onError={(e) => {
-                            e.currentTarget.src = `https://placehold.co/400x200?text=${encodeURIComponent(product.name.substring(0, 20))}`;
+                            e.currentTarget.style.display = 'none';
                           }}
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: '#f3f0ec' }}>
-                          <Package className="w-12 h-12 sm:w-14 sm:h-14" style={{ color: '#c1482b' }} />
+                        <div className="flex h-full w-full items-center justify-center bg-primary/5">
+                          <Package className="h-8 w-8 text-primary/50" />
                         </div>
                       )}
                     </div>
-                    {/* Content Section */}
-                    <div className="p-4 sm:p-5 flex flex-col flex-grow">
-                      <h4 className="font-semibold text-sm sm:text-base text-foreground mb-2 line-clamp-2 group-hover:text-red-600 transition-colors">
+                    {/* Details */}
+                    <div className="flex flex-grow flex-col p-4">
+                      <h4 className="mb-1 line-clamp-2 text-sm font-semibold text-foreground">
                         {product.name}
                       </h4>
-                      <p className="text-xs sm:text-sm text-muted-foreground mb-3 line-clamp-2 flex-grow">
+                      <p className="mb-3 line-clamp-2 flex-grow text-sm text-muted-foreground">
                         {product.description}
                       </p>
                       {product.category && (
-                        <span className="text-xs px-3 py-1 rounded-lg mb-3 inline-block font-medium" style={{ backgroundColor: '#e8dcd0', color: '#6b5d54' }}>
+                        <span className="mb-3 inline-block self-start rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-primary">
                           {product.category.replace('-', ' ')}
                         </span>
                       )}
-                      <button
-                        className=" bg-gradient-to-r from-primary via-primary-glow to-secondary  mt-auto text-xs sm:text-sm font-semibold py-2 sm:py-3 px-3 sm:px-4 rounded-lg sm:rounded-xl transition-all w-full text-white hover:shadow-lg"
-                       
-                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#a53019'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#c1482b'; }}
-                      >
-                        + Add Product
-                      </button>
+                      <Button type="button" variant="outline" size="sm" className="w-full border-primary/25 text-primary hover:bg-primary/5">
+                        <Plus className="mr-1.5 h-3.5 w-3.5" /> Add this product
+                      </Button>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 px-4 sm:px-6 rounded-2xl bg-white/10 dark:bg-white/5 border border-white/20">
-                <p className="text-muted-foreground font-medium text-sm sm:text-base">No products yet to get recommendations</p>
-                <p className="text-xs text-muted-foreground mt-2">Add your first product to receive AI-powered recommendations and insights</p>
+              <div className="mt-5 rounded-2xl border border-white/60 bg-white/60 px-4 py-10 text-center dark:border-white/10 dark:bg-white/5">
+                <p className="text-sm font-medium text-foreground">No recommendations yet</p>
+                <p className="mt-1 text-sm text-muted-foreground">Add your first product and suggestions will appear here.</p>
               </div>
             )}
           </div>
-        </div>
+        </section>
 
 
-        {/* Tabs */}
-        <div className="space-y-6">
-            <div className="glass-card border-2 border-white/30 shadow-2xl rounded-3xl overflow-hidden backdrop-blur-2xl">
-              <div className="bg-gradient-to-r from-primary/5 to-secondary/5 border-b border-white/20 p-6 rounded-t-3xl">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div>
-                    <h2 className="type-page-title text-gradient mb-2">
-                      Product Management
-                    </h2>
-                    <p className="text-muted-foreground text-base">Manage your product listings and track performance</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" onClick={() => navigate('/automation/smart-inventory')}>
-                      Smart Inventory: Opening Counts and Adjustments
-                    </Button>
-                    <Button
-                      onClick={() => navigate('/products/add')}
-                      className="bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-105 text-white font-semibold px-6 py-5 transition-all duration-300 rounded-xl text-lg"
-                    >
-                      <Plus className="w-5 h-5 mr-2" />
-                      Add Product
-                    </Button>
-                  </div>
-                </div>
-                
-                {/* Search Bar */}
-                <div className="relative mt-6">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                  <Input
-                    placeholder="Search products by name or category..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-12 h-12 border-2 border-white/30 bg-white/50 dark:bg-black/30 backdrop-blur-xl rounded-xl"
-                  />
-                </div>
-
-                {/* Filter Options */}
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Status Filter */}
-                  <div>
-                    <Label className="text-sm font-semibold text-foreground mb-2 block">Filter by Status</Label>
-                    <Select value={filterStatus} onValueChange={setFilterStatus}>
-                      <SelectTrigger className="h-10 border-2 border-white/30 bg-white/50 dark:bg-black/30 backdrop-blur-xl rounded-lg">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-white dark:bg-gray-900 border-2 border-white/30 rounded-lg">
-                        <SelectItem value="all">All Statuses</SelectItem>
-                        <SelectItem value="active">Active</SelectItem>
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="rejected">Rejected</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Category Filter */}
-                  <div>
-                    <Label className="text-sm font-semibold text-foreground mb-2 block">Filter by Category</Label>
-                    <Select value={filterCategory} onValueChange={setFilterCategory}>
-                      <SelectTrigger className="h-10 border-2 border-white/30 bg-white/50 dark:bg-black/30 backdrop-blur-xl rounded-lg">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-white dark:bg-gray-900 border-2 border-white/30 rounded-lg">
-                        <SelectItem value="all">All Categories</SelectItem>
-                        <SelectItem value="mild-steel">Mild Steel</SelectItem>
-                        <SelectItem value="stainless-steel">Stainless Steel</SelectItem>
-                        <SelectItem value="construction">Construction Materials</SelectItem>
-                        <SelectItem value="electrical">Electrical Materials</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+        {/* Your listings, searchable and filterable */}
+        <section className="overflow-hidden rounded-3xl border border-white/60 bg-white/70 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
+          <div className="border-b border-white/60 p-5 dark:border-white/10">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="type-section-title">My products</h2>
+                <p className="text-sm text-muted-foreground">
+                  Showing {filteredProducts.length} of {analytics.total} listing{analytics.total === 1 ? '' : 's'}.
+                </p>
               </div>
-              <div className="p-6">
+              <div className="flex flex-wrap gap-2">
+                <Link to="/automation/smart-inventory">
+                  <Button variant="outline" className="border-primary/25 text-primary hover:bg-primary/5">
+                    <Boxes className="mr-2 h-4 w-4" /> My Stock
+                  </Button>
+                </Link>
+                <Link to="/products/add">
+                  <Button className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">
+                    <Plus className="mr-2 h-4 w-4" /> Add product
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 lg:grid-cols-3">
+              {/* Search */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Search name or category"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-10 rounded-xl pl-9"
+                />
+              </div>
+              {/* Status */}
+              <div>
+                <Label className="type-label mb-1.5 block text-muted-foreground">Status</Label>
+                <Select value={filterStatus} onValueChange={setFilterStatus}>
+                  <SelectTrigger className="h-10 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl bg-white dark:bg-gray-900">
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="active">Live</SelectItem>
+                    <SelectItem value="pending">In review</SelectItem>
+                    <SelectItem value="rejected">Needs update</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {/* Category */}
+              <div>
+                <Label className="type-label mb-1.5 block text-muted-foreground">Category</Label>
+                <Select value={filterCategory} onValueChange={setFilterCategory}>
+                  <SelectTrigger className="h-10 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl bg-white dark:bg-gray-900">
+                    <SelectItem value="all">All categories</SelectItem>
+                    <SelectItem value="mild-steel">Mild Steel</SelectItem>
+                    <SelectItem value="stainless-steel">Stainless Steel</SelectItem>
+                    <SelectItem value="construction">Construction Materials</SelectItem>
+                    <SelectItem value="electrical">Electrical Materials</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <div className="p-5">
                 {loading ? (
-                  <div className="text-center py-12">
-                    <div className="w-16 h-16 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
-                    <p className="text-muted-foreground">Loading products...</p>
+                  <div className="py-12 text-center">
+                    <div className="mx-auto mb-3 h-10 w-10 rounded-full border-4 border-primary/30 border-t-primary animate-spin"></div>
+                    <p className="text-sm text-muted-foreground">Loading your products...</p>
                   </div>
                 ) : products.length === 0 ? (
-                  <div className="text-center py-16">
-                    <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mx-auto mb-6 shadow-xl animate-float">
-                      <Package className="w-12 h-12 text-primary" />
+                  <div className="rounded-2xl border border-white/60 bg-white/60 px-4 py-12 text-center dark:border-white/10 dark:bg-white/5">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Package className="h-5 w-5" />
+                    </span>
+                    <h3 className="type-section-title mt-3">No products yet</h3>
+                    <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+                      Add one listing by hand, or upload the Excel sheet and Tally export you already keep.
+                    </p>
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                      <Link to="/products/add">
+                        <Button className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">
+                          <Plus className="mr-2 h-4 w-4" /> Add product
+                        </Button>
+                      </Link>
+                      <Link to="/automation/bulk-upload">
+                        <Button variant="outline" className="border-primary/25 text-primary hover:bg-primary/5">
+                          <UploadCloud className="mr-2 h-4 w-4" /> Upload a sheet
+                        </Button>
+                      </Link>
                     </div>
-                    <h3 className="type-section-title text-foreground mb-2">No products yet</h3>
-                    <p className="text-muted-foreground text-base mb-6 max-w-md mx-auto">Add your first product to showcase your offerings to potential customers!</p>
-                    <Button
-                      onClick={() => navigate('/products/add')}
-                      className="bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-105 text-white font-semibold px-8 py-6 rounded-xl transition-all duration-300 text-lg"
-                    >
-                      <Plus className="w-5 h-5 mr-2" />
-                      Add Your First Product
-                    </Button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {filteredProducts.map((product) => {
-                      // Get the image URL and check if it exists
                       const rawImage = product.image;
                       const hasImage = rawImage && typeof rawImage === 'string' && rawImage.trim().length > 0;
-                      const userImage = hasImage ? getFixedImageUrl(rawImage) : '';
-                      const displayImage = (userImage && userImage.length > 0) ? userImage : '';
-                      
-                      console.log(`\n--- Rendering Product: ${product.name} ---`);
-                      console.log(`Raw image: "${rawImage}"`);
-                      console.log(`Has image: ${hasImage}`);
-                      console.log(`User image: "${userImage}"`);
-                      console.log(`Display image: "${displayImage}"`);
+                      const displayImage = hasImage ? getFixedImageUrl(rawImage) : '';
 
                       return (
-                        <div
+                        <article
                           key={product._id}
-                          className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 border border-gray-200 dark:border-gray-700 group relative"
+                          className="group flex flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-sm transition-shadow hover:shadow-md dark:border-white/10 dark:bg-white/5"
                         >
-                          {/* Product Image - Show placeholder if no image */}
-                          <div className="w-full h-56 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 overflow-hidden relative">
+                          {/* Photo, or a quiet placeholder */}
+                          <div className="relative h-44 w-full overflow-hidden bg-muted/30">
                             {displayImage ? (
                               <img
                                 src={displayImage}
                                 data-src={displayImage}
                                 alt={product.name}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                className="h-full w-full object-cover"
                                 crossOrigin="anonymous"
                                 data-retry="0"
-                                onError={(e) => {
-                                  console.error(`❌ Product image failed: ${displayImage}`);
-                                  handleImageErrorWithRetry(e);
-                                }}
-                                onLoad={() => console.log(`✅ Image loaded: ${product.name}`)}
+                                onError={(e) => handleImageErrorWithRetry(e)}
                               />
                             ) : (
-                              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10">
-                                <Package className="w-16 h-16 text-primary/40 mb-2" />
-                                <span className="text-sm text-muted-foreground">No image uploaded</span>
+                              <div className="flex h-full w-full flex-col items-center justify-center bg-primary/5">
+                                <Package className="mb-1 h-8 w-8 text-primary/40" />
+                                <span className="text-xs text-muted-foreground">No photo yet</span>
                               </div>
                             )}
+                            <div className="absolute right-3 top-3">
+                              {getStatusBadge(product.status)}
+                            </div>
                           </div>
 
-                          {/* Card Content */}
-                          <div className="p-6">
-                            <div className="flex items-start justify-between mb-4">
-                              <div className="flex-1">
-                                <h3 className="font-semibold text-foreground text-lg mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                                  {product.name}
-                                </h3>
-                                <div className="inline-block mb-4">
-                                  <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full capitalize">
-                                    {product.category.replace('-', ' ')}
-                                  </span>
-                                </div>
-                              </div>
-                              <div className="flex-shrink-0">
-                                {getStatusBadge(product.status)}
-                              </div>
-                            </div>
-
-                            {/* Description */}
-                            <p className="text-sm text-muted-foreground mb-4 line-clamp-2 leading-relaxed">
+                          {/* Details */}
+                          <div className="flex flex-grow flex-col p-4">
+                            <h3 className="line-clamp-2 text-sm font-semibold text-foreground">
+                              {product.name}
+                            </h3>
+                            <span className="mt-2 self-start rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-primary">
+                              {product.category.replace('-', ' ')}
+                            </span>
+                            <p className="mb-4 mt-2 line-clamp-2 flex-grow text-sm text-muted-foreground">
                               {product.description}
                             </p>
 
-                            {/* Info Grid */}
-                            <div className="grid grid-cols-2 gap-3 mb-6 py-4 border-t border-b border-gray-200 dark:border-gray-700">
-                              <div>
-                                <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wide mb-1">Status</p>
-                                <p className="text-sm font-semibold text-foreground capitalize">{product.status}</p>
-                              </div>
-                              <div>
-                                <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wide mb-1">Added</p>
-                                <p className="text-sm font-semibold text-foreground">Recently</p>
-                              </div>
+                            <div className="mt-auto flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="flex-1 rounded-xl border-primary/25 text-primary hover:bg-primary/5"
+                                onClick={() => { setSelectedProduct(product); setShowProductDetail(true); }}
+                              >
+                                <Eye className="mr-1.5 h-3.5 w-3.5" /> View
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="flex-1 rounded-xl text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
+                                onClick={() => handleDeleteProduct(product._id)}
+                              >
+                                <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Remove
+                              </Button>
                             </div>
-
-                            {/* Action Button */}
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="w-full border-2 border-red-300/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-500 transition-all duration-300 rounded-lg font-medium"
-                              onClick={() => handleDeleteProduct(product._id)}
-                            >
-                              Remove Product
-                            </Button>
                           </div>
-                        </div>
+                        </article>
                       );
                     })}
                   </div>
                 )}
+          </div>
+        </section>
+        </>
+      )}
+      </div>
 
-        {/* Product Detail Modal */}
+        {/* Single listing view, opened from any product card */}
         {selectedProduct && (
           <ProductDetailModal 
             product={selectedProduct as any}
@@ -2443,29 +2309,25 @@ Does this look good? Reply YES to save or NO to edit.`);
             }}
           />
         )}
-              </div>
-            </div>
-        </div>
-      </div>
 
       {/* Add Product Dialog */}
       <Dialog open={showProductDialog} onOpenChange={setShowProductDialog}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto glass-card border-2 border-white/30 rounded-3xl bg-white/70 dark:bg-black/40 backdrop-blur-3xl shadow-4xl">
           <DialogHeader>
-            <div className="flex items-center gap-4 mb-2">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-xl animate-glow-pulse transform transition-transform hover:scale-105">
-                <Plus className="w-8 h-8 text-white" />
-              </div>
+            <div className="flex items-center gap-3 mb-2">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Plus className="h-5 w-5" />
+              </span>
               <div>
-                <DialogTitle className="text-xl font-semibold tracking-tight text-foreground bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Add New Product</DialogTitle>
-                <DialogDescription className="text-muted-foreground mt-1 text-sm">Submit your product for admin review and approval</DialogDescription>
+                <DialogTitle className="text-lg font-semibold tracking-tight text-foreground">Add New Product</DialogTitle>
+                <DialogDescription className="text-muted-foreground mt-0.5 text-sm">Submit your product for review and approval</DialogDescription>
               </div>
             </div>
           </DialogHeader>
           <form onSubmit={handleAddProduct} className="space-y-6">
             {/* Basic Information */}
             <div className="space-y-4">
-              <h3 className="type-section-title text-gradient border-b-2 border-primary/20 pb-3 flex items-center gap-2">
+              <h3 className="type-section-title flex items-center gap-2 border-b border-primary/15 pb-3">
                 <Package className="w-5 h-5 text-primary" />
                 Basic Information
               </h3>
@@ -2508,7 +2370,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                             <img 
                               src={product.image} 
                               alt={product.name}
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                              className="w-full h-full object-cover"
                               onError={(e) => {
                                 const target = e.target as HTMLImageElement;
                                 // Fallback to a placeholder if image fails to load
@@ -2544,26 +2406,25 @@ Does this look good? Reply YES to save or NO to edit.`);
               {/* Category Selection as Chips */}
               <div>
                 <Label className="font-semibold text-foreground mb-2 block">Category *</Label>
-                <div className="flex flex-wrap gap-2 mt-2">
+                <div className="mt-2 flex flex-wrap gap-2">
                   {categories.map((cat) => (
                     <button
                       key={cat.slug}
                       type="button"
-                      className={`px-4 py-2 rounded-full border-2 transition-all duration-300 flex items-center gap-2 ${productForm.category === cat.slug
-                        ? 'border-primary bg-primary/10 text-primary font-semibold' 
-                        : 'border-border/50 hover:border-primary/50 hover:bg-primary/5'}`}
+                      className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${productForm.category === cat.slug
+                        ? 'border-primary/40 bg-primary/10 font-medium text-primary'
+                        : 'border-border/60 text-muted-foreground hover:border-primary/30 hover:bg-primary/5 hover:text-foreground'}`}
                       onClick={() => setProductForm({ ...productForm, category: cat.slug, subcategory: '', customSubcategory: '' })}
                     >
-                      <span>{cat.icon || '📦'}</span>
-                      <span>{cat.name}</span>
+                      {cat.name}
                     </button>
                   ))}
                   <button
                     type="button"
-                    className="px-4 py-2 rounded-full border-2 border-dashed border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all duration-300 flex items-center gap-2 text-muted-foreground hover:text-foreground"
+                    className="flex items-center gap-1.5 rounded-full border border-dashed border-border/60 px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-foreground"
                     onClick={() => setShowCustomCategory(true)}
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="h-4 w-4" />
                     <span>Add Category</span>
                   </button>
                 </div>
@@ -2791,7 +2652,7 @@ Does this look good? Reply YES to save or NO to edit.`);
               <Button type="button" variant="outline" onClick={() => setShowProductDialog(false)} className="border-2 border-border/50">
                 Cancel
               </Button>
-              <Button type="submit" className="bg-gradient-to-r from-primary via-primary-glow to-secondary hover:shadow-xl hover:scale-105 text-white font-semibold px-8 transition-all duration-300 rounded-xl">
+              <Button type="submit" className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white px-6 rounded-xl">
                 <CheckCircle className="w-4 h-4 mr-2" />
                 Submit Product
               </Button>
@@ -2803,24 +2664,20 @@ Does this look good? Reply YES to save or NO to edit.`);
       {/* Success Popup - Glass Style */}
       {showSuccessPopup && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="glass-card border-2 border-white/20 rounded-3xl p-8 max-w-md w-full bg-white/60 dark:bg-black/40 backdrop-blur-2xl shadow-3xl animate-scale-in relative overflow-hidden">
-            {/* Animated background orbs */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-32 h-32 bg-secondary/20 rounded-full blur-3xl"></div>
-            
-            <div className="relative z-10 text-center">
+          <div className="rounded-3xl border border-white/60 bg-white p-8 max-w-md w-full shadow-xl dark:border-white/10 dark:bg-gray-900">
+            <div className="text-center">
               {/* Success Icon */}
-              <div className="flex justify-center mb-6">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-xl animate-glow-pulse">
-                  <CheckCircle className="w-10 h-10 text-white" />
-                </div>
+              <div className="flex justify-center mb-5">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400">
+                  <CheckCircle className="h-7 w-7" />
+                </span>
               </div>
               
-              <h3 className="type-section-title text-foreground mb-2">Product Submitted!</h3>
+              <h3 className="type-section-title text-foreground mb-2">Product Submitted</h3>
               <p className="text-muted-foreground mb-6">Your product listing is under admin review. You will be notified once approved.</p>
               
               <Button 
-                className="w-full bg-gradient-to-r from-primary to-secondary text-white font-semibold py-6 rounded-xl hover:shadow-xl transition-all duration-300"
+                className="w-full bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white py-6 rounded-xl"
                 onClick={() => {
                   setShowSuccessPopup(false);
                 }}
@@ -3216,7 +3073,7 @@ Does this look good? Reply YES to save or NO to edit.`);
         onConfirm={handleConfirmLogout}
         onCancel={handleCancelLogout}
       />
-    </div>
+    </SupplierShell>
   );
 };
 

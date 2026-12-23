@@ -1,6 +1,6 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Boxes, ClipboardCheck, FileSpreadsheet, Inbox, Layers, PackageOpen, RefreshCw, Search, Truck } from 'lucide-react';
+import { AlertTriangle, Boxes, ClipboardCheck, FileSpreadsheet, Layers, PackageOpen, RefreshCw, Search } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
 import { Badge } from '@/pages/components/ui/badge';
 import { Card, CardContent } from '@/pages/components/ui/card';
@@ -123,36 +123,46 @@ export default function SmartInventoryPage() {
 
   return (
     <SupplierShell>
-      <div className="space-y-6">
+      {/* What this page is, and the things you do most */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-primary">Inventory</p>
+          <h1 className="type-page-title mt-1">My Stock</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Tell us how much stock you really have. Buyers only see the numbers you confirm here.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" className="border-primary/25 text-primary hover:bg-primary/5" disabled={loading || busy} onClick={() => { setAdjust(undefined); setNotice(''); void load(); }}>
+            <RefreshCw className="mr-2 h-4 w-4" /> Refresh
+          </Button>
+          <Link to="/automation/bulk-upload"><Button variant="outline" className="border-primary/25 text-primary hover:bg-primary/5">
+            <FileSpreadsheet className="mr-2 h-4 w-4" /> Upload your list
+          </Button></Link>
+          <Link to="/orders"><Button variant="outline" className="border-primary/25 text-primary hover:bg-primary/5">My Orders</Button></Link>
+        </div>
+      </div>
+
+      <div className="mt-6 space-y-6">
         {/* Stock at a glance */}
-        <section className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/70 shadow-lg backdrop-blur-xl dark:bg-white/5 dark:border-white/10">
+        <section className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/70 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#c1482b] via-primary to-secondary" />
-          <div className="p-5 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Layers className="h-4 w-4" /></span>
               <div>
-                <p className="text-xs font-semibold text-primary">Inventory</p>
-                <h1 className="type-page-title mt-1">My Stock</h1>
-                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Tell us how much stock you really have. We keep it ready for buyers.</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" variant="outline" disabled={loading || busy} onClick={() => { setAdjust(undefined); setNotice(''); void load(); }}>
-                  <RefreshCw className="mr-2 h-4 w-4" /> Refresh
-                </Button>
-                <Link to="/automation/bulk-upload"><Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/5">
-                  <FileSpreadsheet className="mr-2 h-4 w-4" /> Upload your list
-                </Button></Link>
-                <Link to="/orders"><Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/5">My Orders</Button></Link>
+                <h2 className="type-section-title">At a glance</h2>
+                <p className="text-sm text-muted-foreground">Where your {rows.length} stock {rows.length === 1 ? 'entry stands' : 'entries stand'} today.</p>
               </div>
             </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { label: 'Products with stock', value: rows.length, icon: Layers, tone: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30' },
-                { label: 'Running low', value: runningLow, icon: AlertTriangle, tone: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30' },
-                { label: 'Stock over', value: outOfStock, icon: PackageOpen, tone: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30' },
-                { label: 'Kept for orders', value: keptAside, icon: Inbox, tone: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-500/10 dark:text-green-300 dark:border-green-500/30' },
-              ].map(tile => <div key={tile.label} className={`rounded-2xl border p-4 ${tile.tone}`}>
-                <div className="flex items-center gap-2"><tile.icon className="h-4 w-4" /><p className="text-xs font-semibold">{tile.label}</p></div>
+                { label: 'Products with stock', value: rows.length, hint: 'Entries you have made', dot: 'bg-slate-400' },
+                { label: 'Running low', value: runningLow, hint: 'Below your warn level', dot: 'bg-amber-500' },
+                { label: 'Stock over', value: outOfStock, hint: 'Nothing left to sell', dot: 'bg-red-500' },
+                { label: 'Kept for orders', value: keptAside, hint: 'Reserved, not sent yet', dot: 'bg-emerald-500' },
+              ].map(tile => <div key={tile.label} className="rounded-2xl border border-white/60 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5">
+                <p className="type-label flex items-center gap-2 text-muted-foreground"><span className={`h-2 w-2 rounded-full ${tile.dot}`} />{tile.label}</p>
                 <p className="type-stat mt-2">{tile.value}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{tile.hint}</p>
               </div>)}
             </div>
             {needCount > 0 && <p className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
@@ -163,34 +173,43 @@ export default function SmartInventoryPage() {
         </section>
 
         {/* How stock works, in three steps */}
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            { icon: Boxes, step: '1', title: 'Add your stock', text: 'Enter what you really have in your godown or warehouse.' },
-            { icon: ClipboardCheck, step: '2', title: 'An order comes', text: 'We keep that stock aside for the buyer. No one else can take it.' },
-            { icon: Truck, step: '3', title: 'You send it', text: 'Give the transport number and how much you sent. Stock updates itself.' },
-          ].map(({ icon: Icon, step, title, text }) => <div className="relative overflow-hidden rounded-2xl border border-white/60 bg-white/70 p-4 shadow-sm backdrop-blur-xl transition-shadow hover:shadow-md dark:bg-white/5 dark:border-white/10" key={step}>
-            <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#c1482b] to-[#e05a38]" />
-            <div className="flex gap-3 pl-1">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
-              <div><p className="text-sm font-semibold">{step}. {title}</p><p className="text-sm text-muted-foreground">{text}</p></div>
+        <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><ClipboardCheck className="h-4 w-4" /></span>
+            <div>
+              <h2 className="type-section-title">How stock works</h2>
+              <p className="text-sm text-muted-foreground">Three steps, and buyers always see a real number.</p>
             </div>
-          </div>)}
-        </div>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {[
+              { step: '1', title: 'Add your stock', text: 'Enter what you really have in your godown or warehouse.' },
+              { step: '2', title: 'An order comes', text: 'We keep that stock aside for the buyer. No one else can take it.' },
+              { step: '3', title: 'You send it', text: 'Give the transport number and how much you sent. Stock updates itself.' },
+            ].map(item => <div className="rounded-2xl border border-white/60 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5" key={item.step}>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{item.step}</span>
+              <p className="mt-3 text-sm font-semibold text-foreground">{item.title}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{item.text}</p>
+            </div>)}
+          </div>
+        </section>
 
         {error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">{error}</p>}
         {notice && <p role="status" className="rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-300">{notice}</p>}
 
-        {loading ? <div className="space-y-3">
-          <div className="h-56 animate-pulse rounded-3xl border border-white/60 bg-white/60 dark:bg-white/5" />
-          <div className="h-40 animate-pulse rounded-3xl border border-white/60 bg-white/60 dark:bg-white/5" />
+        {loading ? <div className="flex items-center justify-center gap-3 py-12">
+          <div className="h-8 w-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin"></div>
+          <p className="text-sm text-muted-foreground">Loading your stock...</p>
         </div> : <>
-          <Card className="border-white/60 bg-white/80 shadow-md backdrop-blur-xl dark:bg-white/5 dark:border-white/10">
-            <CardContent className="space-y-4 p-5 sm:p-6">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#c1482b] to-[#e05a38] text-white shadow-md"><Boxes className="h-5 w-5" /></span>
-                <div><h2 className="type-section-title">Add stock for a product</h2>
-                  <p className="text-sm text-muted-foreground">One entry per product. You can correct the number any time.</p></div>
+          <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Boxes className="h-4 w-4" /></span>
+              <div>
+                <h2 className="type-section-title">Add stock for a product</h2>
+                <p className="text-sm text-muted-foreground">One entry per product. You can correct the number any time.</p>
               </div>
+            </div>
+            <div className="mt-5">
               {eligible.length > 0 ? <form onSubmit={saveOpening} className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                   <label className="text-sm">Which product?<select className={inputStyle} required value={opening.productId} onChange={e => setOpening({ ...opening, productId: e.target.value })}>
@@ -204,53 +223,54 @@ export default function SmartInventoryPage() {
                   <label className="text-sm">Warn me when it goes below<Input type="number" required min="0" max="1000000000" step="0.000001" value={opening.reorderPoint} onChange={e => setOpening({ ...opening, reorderPoint: e.target.value })} /><span className="block text-xs text-muted-foreground">You will see a "Low stock" warning.</span></label>
                 </div>
                 <Button disabled={busy} type="submit" className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">Save stock</Button>
-              </form> : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">All your approved products already have a stock entry. To change a number, use "Your stock" below.</p>}
-            </CardContent>
-          </Card>
+              </form> : <p className="rounded-2xl border border-white/60 bg-white/60 p-4 text-sm text-muted-foreground dark:border-white/10 dark:bg-white/5">All your approved products already have a stock entry. To change a number, use "Your stock" below.</p>}
+            </div>
+          </section>
 
-          <section aria-labelledby="stock-heading" className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <h2 id="stock-heading" className="type-section-title">Your stock ({rows.length})</h2>
-                {rows.length > 0 && <span className="text-sm text-muted-foreground">{visible.length} shown</span>}
+          <section aria-labelledby="stock-heading" className="overflow-hidden rounded-3xl border border-white/60 bg-white/70 shadow-lg backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/60 p-5 dark:border-white/10">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><PackageOpen className="h-4 w-4" /></span>
+                <div>
+                  <h2 id="stock-heading" className="type-section-title">Your stock ({rows.length})</h2>
+                  <p className="text-sm text-muted-foreground">{rows.length > 0 ? `${visible.length} of ${rows.length} shown.` : 'Nothing listed yet.'}</p>
+                </div>
               </div>
               <div className="relative w-full max-w-xs">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input aria-label="Search inventory" placeholder="Search your product" className="pl-9" value={search} onChange={e => setSearch(e.target.value)} />
+                <Input aria-label="Search inventory" placeholder="Search your product" className="h-10 pl-9" value={search} onChange={e => setSearch(e.target.value)} />
               </div>
             </div>
-            {rows.length === 0 ? <Card className="border-white/60 bg-white/70 shadow-sm backdrop-blur-xl dark:bg-white/5 dark:border-white/10">
-              <CardContent className="p-10 text-center">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><PackageOpen className="h-7 w-7" /></span>
-                <h3 className="type-section-title mt-4">You have not added any stock yet</h3>
+            <div className="space-y-4 p-5 sm:p-6">
+            {rows.length === 0 ? <div className="rounded-2xl border border-white/60 bg-white/60 px-4 py-10 text-center dark:border-white/10 dark:bg-white/5">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary"><Boxes className="h-5 w-5" /></span>
+                <h3 className="type-section-title mt-3">You have not added any stock yet</h3>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Use the box above to enter what you really have. Buyers are more likely to enquire when your stock is up to date.</p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2">
-                  <Link to="/products"><Button variant="outline">See my products</Button></Link>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <Link to="/products"><Button variant="outline" className="border-primary/25 text-primary hover:bg-primary/5">See my products</Button></Link>
                   <Link to="/products/add"><Button className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">Add a product</Button></Link>
                 </div>
-              </CardContent>
-            </Card>
-              : visible.length === 0 ? <p className="rounded-2xl border border-white/60 bg-white/70 p-6 text-center text-sm text-muted-foreground backdrop-blur-xl dark:bg-white/5">Nothing matches that search.</p>
-              : visible.map(row => <Card key={row._id} className="overflow-hidden border-white/60 bg-white/80 shadow-md backdrop-blur-xl transition-shadow hover:shadow-xl dark:bg-white/5 dark:border-white/10">
-                <div className={`h-1 w-full ${row.alerts.outOfStockAlert ? 'bg-gradient-to-r from-red-500 to-orange-500' : row.alerts.lowStockAlert ? 'bg-gradient-to-r from-amber-500 to-orange-400' : 'bg-gradient-to-r from-[#c1482b] via-primary to-secondary'}`} />
-                <CardContent className="space-y-4 p-5 sm:p-6">
+              </div>
+              : visible.length === 0 ? <p className="rounded-2xl border border-white/60 bg-white/60 p-6 text-center text-sm text-muted-foreground dark:border-white/10 dark:bg-white/5">Nothing matches that search.</p>
+              : visible.map(row => <article key={row._id} className="rounded-2xl border border-white/60 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div><h3 className="font-semibold">{nameFor(row)}</h3><p className="text-sm text-muted-foreground">Item code: {row.sku || 'Not added'}</p></div>
+                  <div className="min-w-0"><h3 className="truncate text-sm font-semibold text-foreground">{nameFor(row)}</h3><p className="text-sm text-muted-foreground">Item code: {row.sku || 'Not added'}</p></div>
                   <Badge variant="outline" className={`border ${pillFor(row)}`}>{labelFor(row)}</Badge>
                 </div>
-                <dl className="grid gap-3 sm:grid-cols-4">
+                <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                   {[
                     { term: 'With me', value: `${row.stock.currentQuantity} ${row.stock.unit}`, note: 'Total you counted' },
                     { term: 'Kept for orders', value: `${row.stock.reservedQuantity} ${row.stock.unit}`, note: 'Ordered, not sent yet' },
                     { term: 'Ready to sell', value: `${row.stock.availableQuantity} ${row.stock.unit}`, note: 'Buyers can order this' },
                     { term: 'Warn below', value: `${row.stock.reorderPoint} ${row.stock.unit}`, note: 'You set this' },
-                  ].map(cell => <div className="rounded-xl border bg-muted/30 p-3" key={cell.term}><dt className="text-xs font-semibold text-muted-foreground">{cell.term}</dt>
-                    <dd className="mt-1 text-lg font-semibold tracking-tight">{cell.value}</dd><p className="text-xs text-muted-foreground">{cell.note}</p></div>)}
+                  ].map(cell => <div className="rounded-xl bg-muted/40 p-3 dark:bg-white/5" key={cell.term}><dt className="type-label text-muted-foreground">{cell.term}</dt>
+                    <dd className="mt-1 text-base font-semibold tracking-tight text-foreground">{cell.value}</dd><p className="mt-0.5 text-xs text-muted-foreground">{cell.note}</p></div>)}
                 </dl>
-                {!row.reconciledAt && <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                {!row.reconciledAt && <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> Please count this stock yourself. When you update it below, tick "I have counted the stock myself". Until then no order can be made from it.
                 </p>}
-                {adjust?.row._id === row._id ? <form onSubmit={saveAdjustment} className="space-y-3 rounded-xl border bg-muted/20 p-4">
+                <div className="mt-4">
+                {adjust?.row._id === row._id ? <form onSubmit={saveAdjustment} className="space-y-3 rounded-xl bg-muted/40 p-4 dark:bg-white/5">
                   <label className="block text-sm">Now I have ({row.stock.unit})<Input required type="number" min={row.stock.reservedQuantity} max="1000000000" step="0.000001" className="mt-1"
                     value={adjust.quantity} onChange={e => setAdjust({ ...adjust, quantity: e.target.value })} /></label>
                   <label className="block text-sm">Why did it change?<Input required maxLength={500} placeholder="Example: New stock came in" className="mt-1" value={adjust.reason} onChange={e => setAdjust({ ...adjust, reason: e.target.value })} /></label>
@@ -258,18 +278,21 @@ export default function SmartInventoryPage() {
                     onChange={e => setAdjust({ ...adjust, confirmLedger: e.target.checked })} /> I have counted the stock myself.</label>}
                   <div className="flex gap-2"><Button type="submit" disabled={busy} className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">Save</Button>
                     <Button type="button" variant="outline" disabled={busy} onClick={() => setAdjust(undefined)}>Cancel</Button></div>
-                </form> : <Button type="button" variant="outline" disabled={busy} className="border-primary/30 text-primary hover:bg-primary/5" onClick={() => {
+                </form> : <Button type="button" variant="outline" disabled={busy} className="border-primary/25 text-primary hover:bg-primary/5" onClick={() => {
                   setError(''); setAdjust({ row, quantity: String(row.stock.currentQuantity), reason: '', confirmLedger: false });
                 }}>Update stock</Button>}
-                <details className="rounded-xl border bg-muted/20 p-3">
+                </div>
+                <details className="mt-4 rounded-xl bg-muted/40 p-3 dark:bg-white/5">
                   <summary className="cursor-pointer text-sm font-medium">What changed</summary>
                   {row.movements.length ? <ul className="mt-2 space-y-2 text-sm">{row.movements.map(movement => <li key={movement._id} className="border-b border-dashed pb-2 last:border-0 last:pb-0">
-                    <span className="font-medium">{movementLabels[movement.type] || movement.type}</span> · {new Date(movement.timestamp).toLocaleString()} · {movement.reason}<br />
-                    With me: {movement.previousQuantity} → {movement.newQuantity}{movement.newReserved !== undefined && ` · Kept for orders: ${movement.previousReserved} → ${movement.newReserved}`}
+                    <span className="font-medium">{movementLabels[movement.type] || movement.type}</span>
+                    <span className="text-muted-foreground"> · {new Date(movement.timestamp).toLocaleString()}</span>
+                    <p className="text-muted-foreground">{movement.reason}</p>
+                    <p className="text-xs text-muted-foreground">With me: {movement.previousQuantity} changed to {movement.newQuantity}{movement.newReserved !== undefined && `, kept for orders: ${movement.previousReserved} changed to ${movement.newReserved}`}</p>
                   </li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">Nothing has changed yet.</p>}
                 </details>
-                </CardContent>
-              </Card>)}
+              </article>)}
+            </div>
           </section>
         </>}
       </div>
