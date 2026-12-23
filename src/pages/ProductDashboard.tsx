@@ -2047,81 +2047,7 @@ Does this look good? Reply YES to save or NO to edit.`);
       )}
 
       {dashboardTab === 'products' && (<>
-        {/* RitzYard AI Recommendations - Recommended by AI Products */}
-        <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-lg backdrop-blur-xl sm:p-6 dark:border-white/10 dark:bg-white/5">
-          <div>
-            {/* Header */}
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Star className="h-4 w-4" />
-                </span>
-                <div>
-                  <h2 className="type-section-title">Recommended for you</h2>
-                  <p className="text-sm text-muted-foreground">Frequently requested items in the categories you already list. Tap one to fill the form.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Content Section */}
-            {loadingAI ? (
-              <div className="py-10 text-center">
-                <div className="mx-auto mb-3 h-8 w-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin"></div>
-                <p className="text-sm text-muted-foreground">Loading recommendations...</p>
-              </div>
-            ) : products.length > 0 ? (
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {getRecommendedProducts().map((product) => (
-                  <div
-                    key={product.id}
-                    onClick={() => handleAddProductWithAutofill(product)}
-                    className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-sm transition-shadow hover:shadow-md dark:border-white/10 dark:bg-white/5"
-                  >
-                    {/* Image */}
-                    <div className="relative h-36 w-full shrink-0 overflow-hidden bg-muted/30">
-                      {product.image ? (
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="h-full w-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-primary/5">
-                          <Package className="h-8 w-8 text-primary/50" />
-                        </div>
-                      )}
-                    </div>
-                    {/* Details */}
-                    <div className="flex flex-grow flex-col p-4">
-                      <h4 className="mb-1 line-clamp-2 text-sm font-semibold text-foreground">
-                        {product.name}
-                      </h4>
-                      <p className="mb-3 line-clamp-2 flex-grow text-sm text-muted-foreground">
-                        {product.description}
-                      </p>
-                      {product.category && (
-                        <span className="mb-3 inline-block self-start rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-primary">
-                          {product.category.replace('-', ' ')}
-                        </span>
-                      )}
-                      <Button type="button" variant="outline" size="sm" className="w-full border-primary/25 text-primary hover:bg-primary/5">
-                        <Plus className="mr-1.5 h-3.5 w-3.5" /> Add this product
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 rounded-2xl border border-white/60 bg-white/60 px-4 py-10 text-center dark:border-white/10 dark:bg-white/5">
-                <p className="text-sm font-medium text-foreground">No recommendations yet</p>
-                <p className="mt-1 text-sm text-muted-foreground">Add your first product and suggestions will appear here.</p>
-              </div>
-            )}
-          </div>
-        </section>
+       
 
 
         {/* Your listings, searchable and filterable */}
@@ -2291,6 +2217,81 @@ Does this look good? Reply YES to save or NO to edit.`);
                     })}
                   </div>
                 )}
+          </div>
+        </section>
+         {/* RitzYard AI Recommendations - Recommended by AI Products */}
+        <section className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-lg backdrop-blur-xl sm:p-6 dark:border-white/10 dark:bg-white/5">
+          <div>
+            {/* Header */}
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Star className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="type-section-title">Recommended for you</h2>
+                  <p className="text-sm text-muted-foreground">Frequently requested items in the categories you already list. Tap one to fill the form.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Content Section */}
+            {loadingAI ? (
+              <div className="py-10 text-center">
+                <div className="mx-auto mb-3 h-8 w-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin"></div>
+                <p className="text-sm text-muted-foreground">Loading recommendations...</p>
+              </div>
+            ) : products.length > 0 ? (
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {getRecommendedProducts().map((product) => (
+                  <div
+                    key={product.id}
+                    onClick={() => handleAddProductWithAutofill(product)}
+                    className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-sm transition-shadow hover:shadow-md dark:border-white/10 dark:bg-white/5"
+                  >
+                    {/* Image */}
+                    <div className="relative h-36 w-full shrink-0 overflow-hidden bg-muted/30">
+                      {product.image ? (
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="h-full w-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-primary/5">
+                          <Package className="h-8 w-8 text-primary/50" />
+                        </div>
+                      )}
+                    </div>
+                    {/* Details */}
+                    <div className="flex flex-grow flex-col p-4">
+                      <h4 className="mb-1 line-clamp-2 text-sm font-semibold text-foreground">
+                        {product.name}
+                      </h4>
+                      <p className="mb-3 line-clamp-2 flex-grow text-sm text-muted-foreground">
+                        {product.description}
+                      </p>
+                      {product.category && (
+                        <span className="mb-3 inline-block self-start rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-primary">
+                          {product.category.replace('-', ' ')}
+                        </span>
+                      )}
+                      <Button type="button" variant="outline" size="sm" className="w-full border-primary/25 text-primary hover:bg-primary/5">
+                        <Plus className="mr-1.5 h-3.5 w-3.5" /> Add this product
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-5 rounded-2xl border border-white/60 bg-white/60 px-4 py-10 text-center dark:border-white/10 dark:bg-white/5">
+                <p className="text-sm font-medium text-foreground">No recommendations yet</p>
+                <p className="mt-1 text-sm text-muted-foreground">Add your first product and suggestions will appear here.</p>
+              </div>
+            )}
           </div>
         </section>
         </>
