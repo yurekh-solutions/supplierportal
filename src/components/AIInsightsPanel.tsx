@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { TrendingUp, AlertCircle, Target, Zap, Award } from 'lucide-react';
+import { Badge } from '@/pages/components/ui/badge';
 
 interface AIInsights {
   demographics: {
