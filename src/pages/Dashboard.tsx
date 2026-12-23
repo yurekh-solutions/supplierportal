@@ -160,7 +160,7 @@ const SupplierDashboard = () => {
               Supplier Dashboard
             </span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#B85C38] mb-3">
+          <h1 className="type-page-title text-[#B85C38] mb-3">
             Application Status
           </h1>
           <div className="w-24 h-1 bg-gradient-to-r from-[#B85C38] to-[#8B4513] mx-auto mb-4"></div>

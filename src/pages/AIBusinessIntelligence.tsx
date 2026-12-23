@@ -31,7 +31,7 @@ export default function AIBusinessIntelligence() {
             <Brain className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground">
+            <h1 className="type-page-title text-foreground">
               AI Business Intelligence Hub
             </h1>
             <p className="text-muted-foreground mt-1">

@@ -52,7 +52,7 @@ function PrivateRouteSEO() {
 function NotFound() {
   return <main className="mx-auto max-w-3xl px-6 py-24">
     <SEOHead title="Page not found | RitzYard Supplier Portal" noindex />
-    <h1 className="text-4xl font-bold">Page not found</h1>
+    <h1 className="type-page-title">Page not found</h1>
     <p className="mt-4"><Link to="/" className="underline">Return to the supplier portal</Link></p>
   </main>;
 }

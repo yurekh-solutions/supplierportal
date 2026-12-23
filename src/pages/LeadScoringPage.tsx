@@ -48,7 +48,7 @@ function ScoreRing({ score }: { score: number }) {
           <circle cx="28" cy="28" r="22" fill="none" stroke={color} strokeWidth="4.5"
             strokeDasharray={`${progress} ${circumference}`} strokeLinecap="round" />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-sm font-bold" style={{ color }}>{score}</span>
+        <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold" style={{ color }}>{score}</span>
       </div>
       <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ color, backgroundColor: bgColor + 'cc', border: `1px solid ${color}30` }}>
         {label}
@@ -114,7 +114,7 @@ export default function LeadScoringPage() {
                 <Target className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">Lead Scoring</h1>
+                <h1 className="type-section-title text-foreground">Lead Scoring</h1>
                 <p className="text-xs text-muted-foreground">Identify & prioritize high-value buyer leads</p>
               </div>
             </div>
@@ -147,7 +147,7 @@ export default function LeadScoringPage() {
                     <s.icon className={`w-4 h-4 ${s.iconColor}`} />
                   </div>
                 </div>
-                <p className={`text-3xl font-bold bg-gradient-to-r ${s.color} bg-clip-text text-transparent`}>{s.value}</p>
+                <p className={`type-stat bg-gradient-to-r ${s.color} bg-clip-text text-transparent`}>{s.value}</p>
                 <p className="text-xs text-muted-foreground mt-1">{s.desc}</p>
               </CardContent>
             </Card>
@@ -161,8 +161,8 @@ export default function LeadScoringPage() {
               <DollarSign className="w-6 h-6 text-white" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Total Lead Potential Value</p>
-              <p className="text-3xl font-bold text-green-700 dark:text-green-400">₹{totalPotential.toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground font-medium">Total Lead Potential Value</p>
+              <p className="type-page-title text-green-700 dark:text-green-400">₹{totalPotential.toLocaleString()}</p>
               <p className="text-xs text-muted-foreground mt-0.5">Estimated value from {leads.length} active leads</p>
             </div>
           </div>
@@ -254,7 +254,7 @@ export default function LeadScoringPage() {
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <Building className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                            <h3 className="font-bold text-foreground">{lead.company || 'Unknown Company'}</h3>
+                            <h3 className="font-semibold text-foreground">{lead.company || 'Unknown Company'}</h3>
                             {lead.score >= 80 && <span className="text-xs">🔥</span>}
                           </div>
                           <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
@@ -272,7 +272,7 @@ export default function LeadScoringPage() {
                         </div>
                         <div className="text-right flex-shrink-0">
                           {lead.potential > 0 && (
-                            <div className="flex items-center gap-1 text-green-600 font-bold">
+                            <div className="flex items-center gap-1 text-green-600 font-semibold">
                               <DollarSign className="w-4 h-4" />
                               <span className="text-lg">₹{lead.potential.toLocaleString()}</span>
                             </div>

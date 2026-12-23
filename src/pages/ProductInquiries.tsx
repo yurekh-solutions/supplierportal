@@ -422,7 +422,7 @@ const ProductInquiries = () => {
                   )}
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-foreground">Buyer Inquiries</h1>
+                  <h1 className="type-section-title text-foreground">Buyer Inquiries</h1>
                   <p className="text-xs text-muted-foreground">
                     {newCount > 0 ? (
                       <span className="text-red-500 font-medium">{newCount} new inquiries waiting!</span>

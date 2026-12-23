@@ -147,7 +147,7 @@ export default function BulkListingPage() {
     <Card className="mx-auto max-w-md border-white/60 bg-white/80 shadow-lg backdrop-blur-xl dark:bg-white/5">
       <CardContent className="space-y-4 p-8 text-center">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><FileSpreadsheet className="h-7 w-7" /></span>
-        <h1 className="text-xl font-bold">Sign in to upload your list</h1>
+        <h1 className="type-section-title">Sign in to upload your list</h1>
         <p className="text-sm text-muted-foreground">Send us your Excel or Tally stock list once, and your products and quantities fill in by themselves.</p>
         <Link to="/login"><Button className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">Sign in</Button></Link>
       </CardContent>
@@ -162,8 +162,8 @@ export default function BulkListingPage() {
           <div className="p-5 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Bulk upload</p>
-                <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Your product list, in one go</h1>
+                <p className="text-xs font-semibold text-primary">Bulk upload</p>
+                <h1 className="type-page-title mt-1">Your product list, in one go</h1>
                 <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
                   Upload the Excel sheet or Tally export you already maintain. We read the rows, match the columns, and fill your products and stock here.
                 </p>
@@ -211,7 +211,7 @@ export default function BulkListingPage() {
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#c1482b] to-[#e05a38] text-white shadow-lg">
               {busy === 'reading' ? <Loader2 className="h-7 w-7 animate-spin" /> : <UploadCloud className="h-7 w-7" />}
             </span>
-            <h2 className="mt-4 text-xl font-bold">{busy === 'reading' ? 'Reading your file' : 'Drop your product list here'}</h2>
+            <h2 className="type-section-title mt-4">{busy === 'reading' ? 'Reading your file' : 'Drop your product list here'}</h2>
             <p className="mx-auto mt-1 max-w-lg text-sm text-muted-foreground">
               Works with your own Excel sheet and with files exported from Tally. Nothing is added until you check the preview and press Add them.
             </p>
@@ -264,13 +264,13 @@ export default function BulkListingPage() {
 
             <Card className="border-white/60 bg-white/80 shadow-md backdrop-blur-xl dark:bg-white/5 dark:border-white/10">
               <CardContent className="p-5 sm:p-6">
-                <h2 className="flex items-center gap-2 text-lg font-bold"><Sparkles className="h-5 w-5 text-primary" /> Which column is which?</h2>
+                <h2 className="flex items-center gap-2 type-section-title"><Sparkles className="h-5 w-5 text-primary" /> Which column is which?</h2>
                 <p className="mt-1 text-sm text-muted-foreground">We already picked what we could. Change only the ones that look wrong.</p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {IMPORT_FIELDS.map(field => {
                     const chosen = mapping[field.key];
                     return <label className="space-y-1" key={field.key}>
-                      <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                         {field.label}
                         {field.required && <span className="text-red-500">*</span>}
                         {chosen !== undefined && <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />}
@@ -290,7 +290,7 @@ export default function BulkListingPage() {
             <Card className="border-white/60 bg-white/80 shadow-md backdrop-blur-xl dark:bg-white/5 dark:border-white/10">
               <CardContent className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-bold">Check before adding</h2>
+                  <h2 className="type-section-title">Check before adding</h2>
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <Badge variant="outline" className="border-green-200 bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-300">{ready.length} ready</Badge>
                     {blocked > 0 && <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">{blocked} need a category</Badge>}
@@ -299,7 +299,7 @@ export default function BulkListingPage() {
                 </div>
                 <div className="mt-4 overflow-x-auto rounded-2xl border border-white/60 dark:border-white/10">
                   <table className="w-full min-w-[640px] text-left text-sm">
-                    <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+                    <thead className="bg-muted/50 text-xs text-muted-foreground">
                       <tr>
                         <th className="px-3 py-2 font-semibold">#</th>
                         {PREVIEW.map(column => <th className="px-3 py-2 font-semibold" key={column.key}>{column.label}</th>)}
@@ -356,7 +356,7 @@ export default function BulkListingPage() {
         {result && (
           <Card className="border-white/60 bg-white/80 shadow-md backdrop-blur-xl dark:bg-white/5 dark:border-white/10">
             <CardContent className="p-5 sm:p-6">
-              <h2 className="text-lg font-bold">Done. Here is what happened.</h2>
+              <h2 className="type-section-title">Done. Here is what happened.</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   { label: 'New products added', value: result.productsAdded, tone: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30' },
@@ -364,8 +364,8 @@ export default function BulkListingPage() {
                   { label: 'Stock numbers saved', value: result.stockAdded + result.stockUpdated, tone: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-500/10 dark:text-green-300 dark:border-green-500/30' },
                   { label: 'Rows not added', value: result.errors.length, tone: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30' },
                 ].map(tile => <div key={tile.label} className={`rounded-2xl border p-4 ${tile.tone}`}>
-                  <p className="text-xs font-semibold uppercase tracking-wide">{tile.label}</p>
-                  <p className="mt-2 text-2xl font-bold">{tile.value}</p>
+                  <p className="text-xs font-semibold">{tile.label}</p>
+                  <p className="type-stat mt-2">{tile.value}</p>
                 </div>)}
               </div>
               {result.needsApproval > 0 && <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">

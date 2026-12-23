@@ -131,7 +131,7 @@ const Profile = () => {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-[#B85C38]">Edit Profile</h1>
+            <h1 className="text-xl font-semibold tracking-tight text-[#B85C38]">Edit Profile</h1>
             <p className="text-sm text-muted-foreground">Update your business information</p>
           </div>
         </div>

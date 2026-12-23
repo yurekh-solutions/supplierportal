@@ -277,7 +277,7 @@ const InventoryManager = () => {
               Back
             </Button>
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-purple-600 bg-clip-text text-transparent">
+              <h1 className="type-page-title bg-gradient-to-r from-orange-600 to-purple-600 bg-clip-text text-transparent">
                 Inventory Manager
               </h1>
               <p className="text-sm text-gray-600 mt-1">

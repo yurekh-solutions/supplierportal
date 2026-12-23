@@ -57,7 +57,7 @@ const SupplierNavBar = () => {
             <img src={ritzyardLogo} alt="RitzYard logo" className="h-8 w-8 object-contain" />
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="text-lg font-bold notranslate">
+            <span className="text-lg font-semibold tracking-tight notranslate">
               <span className="text-primary">ritz</span>
               <span className="text-[#452a21] dark:text-white"> yard</span>
             </span>
@@ -191,7 +191,7 @@ const SupplierFooter = () => (
             <img src={ritzyardLogo} alt="RitzYard logo" className="h-7 w-7 object-contain" />
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="text-lg font-bold notranslate">ritz yard</span>
+            <span className="text-lg font-semibold tracking-tight notranslate">ritz yard</span>
             <span className="text-[11px] text-white/70 notranslate">Where Value Meets Velocity</span>
           </span>
         </div>

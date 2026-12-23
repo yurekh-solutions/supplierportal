@@ -390,7 +390,7 @@ const AddProduct = () => {
       <div style={{ background: 'white', borderBottom: '1px solid #e8dcd0' }}>
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gradient">Add Product</h1>
+            <h1 className="type-page-title text-gradient">Add Product</h1>
             <p className="text-xs sm:text-sm mt-1" style={{ color: '#6b5d54' }}>Expand your product catalog and reach B2B buyers across India</p>
           </div>
           <Button

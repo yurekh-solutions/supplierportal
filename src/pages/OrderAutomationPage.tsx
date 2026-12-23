@@ -113,7 +113,7 @@ export default function OrderAutomationPage() {
                 <ShoppingBag className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">Order Automation</h1>
+                <h1 className="type-section-title text-foreground">Order Automation</h1>
                 <p className="text-xs text-muted-foreground">Track & manage all buyer orders in one place</p>
               </div>
             </div>

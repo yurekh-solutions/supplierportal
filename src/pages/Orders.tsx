@@ -104,7 +104,7 @@ export default function Orders() {
     <Card className="mx-auto max-w-md border-white/60 bg-white/80 shadow-lg backdrop-blur-xl dark:bg-white/5">
       <CardContent className="space-y-4 p-8 text-center">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><ClipboardList className="h-7 w-7" /></span>
-        <h1 className="text-xl font-bold">Sign in to see your orders</h1>
+        <h1 className="type-section-title">Sign in to see your orders</h1>
         <p className="text-sm text-muted-foreground">When a buyer confirms your quote, the order lands here. You accept it, send the goods, and your stock updates itself.</p>
         <Link to="/login"><Button className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">Sign in</Button></Link>
       </CardContent>
@@ -126,8 +126,8 @@ export default function Orders() {
         <div className="p-5 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">My Orders</p>
-              <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Orders</h1>
+              <p className="text-xs font-semibold text-primary">My Orders</p>
+              <h1 className="type-page-title mt-1">Orders</h1>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Say yes to an order, send the goods, and your stock updates itself.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -146,8 +146,8 @@ export default function Orders() {
               { label: 'On the way', value: onTheWay, icon: Truck, tone: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/30' },
               { label: 'Completed value', value: completedValue ? `₹${completedValue.toLocaleString('en-IN')}` : '—', icon: IndianRupee, tone: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-500/10 dark:text-green-300 dark:border-green-500/30' },
             ].map(tile => <div key={tile.label} className={`rounded-2xl border p-4 ${tile.tone}`}>
-              <div className="flex items-center gap-2"><tile.icon className="h-4 w-4" /><p className="text-xs font-semibold uppercase tracking-wide">{tile.label}</p></div>
-              <p className="mt-2 text-2xl font-bold">{tile.value}</p>
+              <div className="flex items-center gap-2"><tile.icon className="h-4 w-4" /><p className="text-xs font-semibold">{tile.label}</p></div>
+              <p className="type-stat mt-2">{tile.value}</p>
             </div>)}
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function Orders() {
         : visible.length === 0 ? <Card className="border-white/60 bg-white/70 shadow-sm backdrop-blur-xl dark:bg-white/5 dark:border-white/10">
           <CardContent className="p-10 text-center">
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Inbox className="h-7 w-7" /></span>
-            <h2 className="mt-4 text-lg font-bold">{orders.length === 0 ? 'No orders here yet' : 'Nothing matches that search'}</h2>
+            <h2 className="type-section-title mt-4">{orders.length === 0 ? 'No orders here yet' : 'Nothing matches that search'}</h2>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{orders.length === 0
               ? 'Orders appear here after a buyer accepts a quote. Answering buyer leads quickly is how most orders start.'
               : 'Try a buyer name, a product, or the order number.'}</p>
@@ -207,14 +207,14 @@ export default function Orders() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-bold">Order #{order._id.slice(-8)}</h2>
+                <h2 className="type-section-title">Order #{order._id.slice(-8)}</h2>
                 <Badge variant="outline" className={`border ${pill}`}>{partial ? 'Part sent' : statusLabels[order.status] || order.status}</Badge>
               </div>
               <p className="mt-1 font-semibold text-primary">{order.productName}</p>
               <p className="text-sm text-muted-foreground">{order.customerName} · {order.customerPhone} · {order.deliveryAddress}</p>
             </div>
             <div className="text-right">
-              <p className="text-lg font-bold">₹{order.totalAmount.toLocaleString('en-IN')}</p>
+              <p className="text-lg font-semibold tracking-tight">₹{order.totalAmount.toLocaleString('en-IN')}</p>
               <p className="text-xs text-muted-foreground">{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
               {order.trackingNumber && <p className="text-xs text-muted-foreground">Last transport: {order.trackingNumber}</p>}
             </div>

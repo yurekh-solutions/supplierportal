@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { supplierOpportunities } from './SupplierOpportunity';
 import { isPrerender } from '@/lib/leadEvents';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Menu, X, Package, FileCheck, Zap, Users, Phone, ShieldCheck, Mail, MapPin, Star, TrendingUp, Award, Globe, ChevronRight, Clock, BarChart3, Headphones, Truck, ShoppingCart, Target, Lock, MessageCircle, BadgeCheck, CheckCircle2, Percent, DollarSign, Boxes, TrendingDown, Lightbulb, Rocket, Network, Megaphone, LineChart, Building2, Handshake, Search, UserPlus, ShieldAlert, CircleDollarSign, Mic } from 'lucide-react';
@@ -914,11 +913,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-10">
-        <h2 className="mb-4 text-2xl font-semibold">Supplier opportunities by material</h2>
-        <ul className="mb-4 flex flex-wrap gap-4">{supplierOpportunities.map((item) => <li key={item.path}><Link className="underline" to={item.path}>{item.label}</Link></li>)}</ul>
-        <p>Buying materials for a project? <a className="underline" href="https://ritzyard.com/">Visit the buyer procurement site</a>.</p>
-      </section>
+    
 
       {/* Footer with Glass Effect */}
       <footer id="contact" className="bg-gradient-to-br from-secondary via-secondary to-primary text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">

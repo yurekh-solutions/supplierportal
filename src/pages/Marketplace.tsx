@@ -256,7 +256,7 @@ const Marketplace = () => {
                   <img src={ritzyardLogo} alt="ritzyard logo" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xl font-bold leading-tight notranslate">
+                  <span className="text-xl font-semibold tracking-tight leading-tight notranslate">
                     <span className="text-primary">r</span>
                     <span className="text-[#452a21]">itz </span>
                     <span className="text-[#452a21]">yard</span>
@@ -343,7 +343,7 @@ const Marketplace = () => {
         {/* Results Info */}
         <div className="mb-6">
           <p className="text-muted-foreground">
-            Found <span className="font-bold text-foreground">{filteredProducts.length}</span> products
+            Found <span className="font-semibold text-foreground">{filteredProducts.length}</span> products
             {searchTerm && ` matching "${searchTerm}"`}
           </p>
         </div>
@@ -356,7 +356,7 @@ const Marketplace = () => {
         ) : filteredProducts.length === 0 ? (
           <div className="text-center py-16">
             <Package className="w-20 h-20 text-muted-foreground/30 mx-auto mb-4" />
-            <h3 className="text-2xl font-bold text-foreground mb-2">No products found</h3>
+            <h3 className="type-section-title text-foreground mb-2">No products found</h3>
             <p className="text-muted-foreground">Try adjusting your search or browse all categories</p>
           </div>
         ) : (
@@ -396,7 +396,7 @@ const Marketplace = () => {
 
                   <div className="p-6">
                     {/* Product Title */}
-                    <h3 className="font-bold text-lg text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                    <h3 className="type-section-title text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
                       {product.name}
                     </h3>
 
@@ -495,9 +495,9 @@ const Marketplace = () => {
                 <CheckCircle className="w-8 h-8 text-green-600" />
               </div>
               <div>
-                <p className="text-lg font-bold text-foreground">Inquiry Submitted!</p>
+                <p className="text-lg font-semibold tracking-tight text-foreground">Inquiry Submitted!</p>
                 <p className="text-sm text-muted-foreground mt-1">Your inquiry number is:</p>
-                <p className="text-2xl font-black text-primary mt-1">{quoteSuccess.inquiryNumber}</p>
+                <p className="text-xl font-semibold tracking-tight text-primary mt-1">{quoteSuccess.inquiryNumber}</p>
               </div>
               <p className="text-xs text-muted-foreground">Suppliers will respond through the RitzYard platform. You can track your inquiry using the chat link below.</p>
               <div className="flex flex-col gap-2">

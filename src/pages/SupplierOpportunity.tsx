@@ -39,7 +39,7 @@ export default function SupplierOpportunity({ opportunity }: { opportunity: Oppo
       </header>
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-8 sm:py-16">
         <p className="mb-4 text-sm font-semibold text-muted-foreground">{opportunity.label} · India</p>
-        <h1 className="max-w-4xl text-4xl font-bold sm:text-5xl">{opportunity.heading}</h1>
+        <h1 className="max-w-4xl type-page-title">{opportunity.heading}</h1>
         <p className="my-5 max-w-3xl text-lg text-muted-foreground">{opportunity.description}</p>
         <Link to="/onboarding" className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground">Start your supplier application</Link>
         <section className="my-8 rounded-2xl border bg-card p-6">

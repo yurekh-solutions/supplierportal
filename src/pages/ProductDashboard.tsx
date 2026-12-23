@@ -1610,7 +1610,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 <img src={ritzLogo} alt="RitzYard logo" className="w-10 h-10 object-contain" />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-gradient">Supplier Portal</h1>
+                <h1 className="type-page-title text-gradient">Supplier Portal</h1>
                 {/* <p className="text-muted-foreground text-sm">{user.companyName || 'Business Ventures'}</p> */}
               </div>
             </div>
@@ -1654,12 +1654,12 @@ Does this look good? Reply YES to save or NO to edit.`);
                         }}
                       />
                       <div className="w-full h-full rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center" style={{display: 'none'}}>
-                        <span className="text-white font-bold text-lg sm:text-2xl">{user?.companyName?.charAt(0) || 'S'}</span>
+                        <span className="text-white font-semibold text-lg sm:text-xl">{user?.companyName?.charAt(0) || 'S'}</span>
                       </div>
                     </div>
                   ) : (
                     <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg flex-shrink-0">
-                      <span className="text-white font-bold text-lg sm:text-2xl">{user?.companyName?.charAt(0) || 'S'}</span>
+                      <span className="text-white font-semibold text-lg sm:text-xl">{user?.companyName?.charAt(0) || 'S'}</span>
                     </div>
                   )}
                   {/* Edit Profile Button - Always visible */}
@@ -1672,7 +1672,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                   </button>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-lg sm:text-2xl font-bold text-foreground mb-1 truncate max-w-full">{user?.companyName || 'Business Ventures'}</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-foreground mb-1 truncate max-w-full">{user?.companyName || 'Business Ventures'}</h2>
                   <div className="flex flex-wrap gap-2 sm:gap-3 text-xs text-muted-foreground">
                     {user?.email && <span className="truncate">📧 {user.email}</span>}
                     {user?.phone && <span className="truncate">📞 {user.phone}</span>}
@@ -1687,15 +1687,15 @@ Does this look good? Reply YES to save or NO to edit.`);
               {/* Quick Stats */}
               <div className="grid grid-cols-3 gap-2 sm:gap-4 w-full md:w-auto">
                 <div className="text-center glass-card border border-white/20 p-2 sm:p-3 rounded-lg">
-                  <p className="text-xl sm:text-2xl font-bold text-primary">{analytics.total}</p>
+                  <p className="type-stat text-primary">{analytics.total}</p>
                   <p className="text-xs text-muted-foreground mt-1">Products</p>
                 </div>
                 <div className="text-center glass-card border border-white/20 p-2 sm:p-3 rounded-lg">
-                  <p className="text-xl sm:text-2xl font-bold text-green-600">{aiInsights.approvalRate}%</p>
+                  <p className="type-stat text-green-600">{aiInsights.approvalRate}%</p>
                   <p className="text-xs text-muted-foreground mt-1">Approval</p>
                 </div>
                 <div className="text-center glass-card border border-white/20 p-2 sm:p-3 rounded-lg">
-                  <p className="text-xl sm:text-2xl font-bold text-yellow-600">{analytics.pending}</p>
+                  <p className="type-stat text-yellow-600">{analytics.pending}</p>
                   <p className="text-xs text-muted-foreground mt-1">Pending</p>
                 </div>
               </div>
@@ -1718,7 +1718,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 </div>
                 <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide hidden sm:block">Total</p>
               </div>
-              <p className="text-2xl sm:text-4xl font-bold text-gradient bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">{analytics.total}</p>
+              <p className="type-stat text-gradient bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">{analytics.total}</p>
               <p className="text-xs text-muted-foreground mt-1 sm:mt-2">Products</p>
             </div>
           </div>
@@ -1733,7 +1733,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 </div>
                 <p className="text-xs text-green-700 dark:text-green-400 font-semibold uppercase tracking-wide">Active</p>
               </div>
-              <p className="text-4xl font-bold text-green-600 dark:text-green-400">{analytics.active}</p>
+              <p className="type-stat text-green-600 dark:text-green-400">{analytics.active}</p>
               <p className="text-xs text-green-700/70 dark:text-green-400/70 mt-2">Published</p>
             </div>
           </div>
@@ -1748,7 +1748,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 </div>
                 <p className="text-xs text-yellow-700 dark:text-yellow-400 font-semibold uppercase tracking-wide">Pending</p>
               </div>
-              <p className="text-4xl font-bold text-yellow-600 dark:text-yellow-400">{analytics.pending}</p>
+              <p className="type-stat text-yellow-600 dark:text-yellow-400">{analytics.pending}</p>
               <p className="text-xs text-yellow-700/70 dark:text-yellow-400/70 mt-2">In Review</p>
             </div>
           </div>
@@ -1763,7 +1763,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 </div>
                 <p className="text-xs text-red-700 dark:text-red-400 font-semibold uppercase tracking-wide">Rejected</p>
               </div>
-              <p className="text-4xl font-bold text-red-600 dark:text-red-400">{analytics.rejected}</p>
+              <p className="type-stat text-red-600 dark:text-red-400">{analytics.rejected}</p>
               <p className="text-xs text-red-700/70 dark:text-red-400/70 mt-2">Needs Update</p>
             </div>
           </div>
@@ -1778,7 +1778,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 </div>
                 <p className="text-xs text-primary font-semibold uppercase tracking-wide">Success Rate</p>
               </div>
-              <p className="text-4xl font-bold text-primary">{aiInsights.approvalRate}%</p>
+              <p className="type-stat text-primary">{aiInsights.approvalRate}%</p>
               <p className="text-xs text-primary/70 mt-2">Approval Rate</p>
             </div>
           </div>
@@ -1794,7 +1794,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Activity className="w-5 h-5 text-primary" />
                 </div>
-                <h3 className="font-bold text-lg text-foreground">Status Distribution</h3>
+                <h3 className="type-section-title text-foreground">Status Distribution</h3>
               </div>
               
               <div className="space-y-4">
@@ -1805,7 +1805,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                       <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
                       <span className="text-muted-foreground font-medium">Active</span>
                     </div>
-                    <span className="font-bold text-foreground">{analytics.active} / {analytics.total}</span>
+                    <span className="font-semibold text-foreground">{analytics.active} / {analytics.total}</span>
                   </div>
                   <div className="w-full bg-muted/30 rounded-full h-2.5 overflow-hidden">
                     <div 
@@ -1822,7 +1822,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                       <div className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" style={{animationDelay: '0.2s'}}></div>
                       <span className="text-muted-foreground font-medium">Pending Review</span>
                     </div>
-                    <span className="font-bold text-foreground">{analytics.pending} / {analytics.total}</span>
+                    <span className="font-semibold text-foreground">{analytics.pending} / {analytics.total}</span>
                   </div>
                   <div className="w-full bg-muted/30 rounded-full h-2.5 overflow-hidden">
                     <div 
@@ -1839,7 +1839,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                       <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" style={{animationDelay: '0.4s'}}></div>
                       <span className="text-muted-foreground font-medium">Rejected</span>
                     </div>
-                    <span className="font-bold text-foreground">{analytics.rejected} / {analytics.total}</span>
+                    <span className="font-semibold text-foreground">{analytics.rejected} / {analytics.total}</span>
                   </div>
                   <div className="w-full bg-muted/30 rounded-full h-2.5 overflow-hidden">
                     <div 
@@ -1856,7 +1856,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                       <div className="w-2 h-2 rounded-full bg-gray-500 animate-pulse" style={{animationDelay: '0.6s'}}></div>
                       <span className="text-muted-foreground font-medium">Inactive</span>
                     </div>
-                    <span className="font-bold text-foreground">{analytics.inactive} / {analytics.total}</span>
+                    <span className="font-semibold text-foreground">{analytics.inactive} / {analytics.total}</span>
                   </div>
                   <div className="w-full bg-muted/30 rounded-full h-2.5 overflow-hidden">
                     <div 
@@ -1877,7 +1877,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Zap className="w-5 h-5 text-primary" />
                 </div>
-                <h3 className="font-bold text-lg text-foreground">Quick Insights</h3>
+                <h3 className="type-section-title text-foreground">Quick Insights</h3>
               </div>
 
               <div className="space-y-4">
@@ -1887,7 +1887,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                     <p className="text-xs text-muted-foreground font-medium">Top Category</p>
                     <TrendingUp className="w-4 h-4 text-green-500" />
                   </div>
-                  <p className="text-lg font-bold text-foreground capitalize">{aiInsights.topCategory.replace('-', ' ')}</p>
+                  <p className="text-lg font-semibold text-foreground capitalize">{aiInsights.topCategory.replace('-', ' ')}</p>
                 </div>
 
                 {/* Pending Alert */}
@@ -1927,7 +1927,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                   <Zap className="w-7 h-7 text-white" />
                 </div>
                 <div>
-                  <h3 className=" text-gradient text-2xl font-bold text-foreground">Business Automation Suite</h3>
+                  <h3 className="type-section-title text-gradient text-foreground">Business Automation Suite</h3>
                   <p className="text-sm text-muted-foreground mt-1">Smart tools to save time, boost sales, and scale your business</p>
                 </div>
               </div>
@@ -1948,7 +1948,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                     <Target className="w-5 h-5 text-green-600" />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-foreground mb-1">Buyer Leads</h4>
+                    <h4 className="font-semibold text-foreground mb-1">Buyer Leads</h4>
                     <p className="text-xs text-muted-foreground mb-3">Buyers who asked for your product</p>
                     <div className="flex items-center gap-1 text-xs text-green-600 font-semibold">
                       <span>Reply fast to win the order</span>
@@ -1967,7 +1967,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                     <ShoppingBag className="w-5 h-5 text-purple-600" />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-foreground mb-1">My Orders</h4>
+                    <h4 className="font-semibold text-foreground mb-1">My Orders</h4>
                     <p className="text-xs text-muted-foreground mb-3">Say yes to an order, then tell us what you sent</p>
                     <div className="flex items-center gap-1 text-xs text-purple-600 font-semibold">
                       <span>Stock updates when you send</span>
@@ -1986,7 +1986,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                     <BarChart3 className="w-5 h-5 text-amber-600" />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-foreground mb-1">My Stock</h4>
+                    <h4 className="font-semibold text-foreground mb-1">My Stock</h4>
                     <p className="text-xs text-muted-foreground mb-3">Add what you have, see what is left</p>
                     <div className="flex items-center gap-1 text-xs text-amber-600 font-semibold">
                       <span>Warning when stock goes low</span>
@@ -2014,10 +2014,10 @@ Does this look good? Reply YES to save or NO to edit.`);
                   <Target className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-gradient text-xl sm:text-2xl font-bold text-foreground">
+                  <h3 className="type-section-title text-gradient text-foreground">
                     Your Leads
                     {liveLeads.length > 0 && (
-                      <span className="ml-2 text-sm font-bold px-2.5 py-0.5 rounded-full text-white" style={{ background: 'linear-gradient(135deg,#c1482b,#e05a38)' }}>
+                      <span className="ml-2 text-sm font-semibold px-2.5 py-0.5 rounded-full text-white" style={{ background: 'linear-gradient(135deg,#c1482b,#e05a38)' }}>
                         {liveLeads.length}
                       </span>
                     )}
@@ -2091,7 +2091,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                         {/* Top row: Score badge + time */}
                         <div className="flex items-center justify-between mb-3">
                           <span
-                            className="text-xs font-bold px-2.5 py-1 rounded-full"
+                            className="text-xs font-semibold px-2.5 py-1 rounded-full"
                             style={{ backgroundColor: score.bg, color: score.color }}
                           >
                             <span className="inline-flex items-center gap-1">
@@ -2103,7 +2103,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                         </div>
 
                         {/* Product name */}
-                        <h4 className="font-bold text-sm text-foreground truncate mb-1 group-hover:text-primary transition-colors">
+                        <h4 className="font-semibold text-sm text-foreground truncate mb-1 group-hover:text-primary transition-colors">
                           {inq.productName}
                         </h4>
 
@@ -2136,7 +2136,7 @@ Does this look good? Reply YES to save or NO to edit.`);
 
                         {/* CTA */}
                         <div
-                          className="w-full py-1.5 rounded-xl text-[11px] font-bold text-white text-center group-hover:opacity-90 transition-all"
+                          className="w-full py-1.5 rounded-xl text-[11px] font-semibold text-white text-center group-hover:opacity-90 transition-all"
                           style={{ background: 'linear-gradient(135deg,#c1482b 0%,#e05a38 100%)' }}
                         >
                           <MessageSquare className="w-3 h-3 inline mr-1 -mt-0.5" />
@@ -2170,7 +2170,7 @@ Does this look good? Reply YES to save or NO to edit.`);
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
               <div className="flex items-center gap-3 sm:gap-4">
                 <div>
-                  <h3 className=" text-gradient text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">Recommended by AI</h3>
+                  <h3 className="type-section-title text-gradient text-foreground flex items-center gap-2">Recommended by AI</h3>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">AI-powered recommendations based on your product additions</p>
                 </div>
               </div>
@@ -2210,7 +2210,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                     </div>
                     {/* Content Section */}
                     <div className="p-4 sm:p-5 flex flex-col flex-grow">
-                      <h4 className="font-bold text-sm sm:text-base text-foreground mb-2 line-clamp-2 group-hover:text-red-600 transition-colors">
+                      <h4 className="font-semibold text-sm sm:text-base text-foreground mb-2 line-clamp-2 group-hover:text-red-600 transition-colors">
                         {product.name}
                       </h4>
                       <p className="text-xs sm:text-sm text-muted-foreground mb-3 line-clamp-2 flex-grow">
@@ -2222,7 +2222,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                         </span>
                       )}
                       <button
-                        className=" bg-gradient-to-r from-primary via-primary-glow to-secondary  mt-auto text-xs sm:text-sm font-bold py-2 sm:py-3 px-3 sm:px-4 rounded-lg sm:rounded-xl transition-all w-full text-white hover:shadow-lg"
+                        className=" bg-gradient-to-r from-primary via-primary-glow to-secondary  mt-auto text-xs sm:text-sm font-semibold py-2 sm:py-3 px-3 sm:px-4 rounded-lg sm:rounded-xl transition-all w-full text-white hover:shadow-lg"
                        
                         onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#a53019'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#c1482b'; }}
@@ -2249,7 +2249,7 @@ Does this look good? Reply YES to save or NO to edit.`);
               <div className="bg-gradient-to-r from-primary/5 to-secondary/5 border-b border-white/20 p-6 rounded-t-3xl">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
-                    <h2 className=" text-gradient text-3xl font-bold text-foreground mb-2">
+                    <h2 className="type-page-title text-gradient mb-2">
                       Product Management
                     </h2>
                     <p className="text-muted-foreground text-base">Manage your product listings and track performance</p>
@@ -2326,7 +2326,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                     <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mx-auto mb-6 shadow-xl animate-float">
                       <Package className="w-12 h-12 text-primary" />
                     </div>
-                    <h3 className="text-2xl font-bold text-foreground mb-2">No products yet</h3>
+                    <h3 className="type-section-title text-foreground mb-2">No products yet</h3>
                     <p className="text-muted-foreground text-base mb-6 max-w-md mx-auto">Add your first product to showcase your offerings to potential customers!</p>
                     <Button
                       onClick={() => navigate('/products/add')}
@@ -2384,7 +2384,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                           <div className="p-6">
                             <div className="flex items-start justify-between mb-4">
                               <div className="flex-1">
-                                <h3 className="font-bold text-foreground text-lg mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                                <h3 className="font-semibold text-foreground text-lg mb-2 group-hover:text-primary transition-colors line-clamp-2">
                                   {product.name}
                                 </h3>
                                 <div className="inline-block mb-4">
@@ -2407,11 +2407,11 @@ Does this look good? Reply YES to save or NO to edit.`);
                             <div className="grid grid-cols-2 gap-3 mb-6 py-4 border-t border-b border-gray-200 dark:border-gray-700">
                               <div>
                                 <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wide mb-1">Status</p>
-                                <p className="text-sm font-bold text-foreground capitalize">{product.status}</p>
+                                <p className="text-sm font-semibold text-foreground capitalize">{product.status}</p>
                               </div>
                               <div>
                                 <p className="text-xs text-muted-foreground uppercase font-semibold tracking-wide mb-1">Added</p>
-                                <p className="text-sm font-bold text-foreground">Recently</p>
+                                <p className="text-sm font-semibold text-foreground">Recently</p>
                               </div>
                             </div>
 
@@ -2457,7 +2457,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 <Plus className="w-8 h-8 text-white" />
               </div>
               <div>
-                <DialogTitle className="text-3xl font-bold text-foreground bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Add New Product</DialogTitle>
+                <DialogTitle className="text-xl font-semibold tracking-tight text-foreground bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Add New Product</DialogTitle>
                 <DialogDescription className="text-muted-foreground mt-1 text-sm">Submit your product for admin review and approval</DialogDescription>
               </div>
             </div>
@@ -2465,7 +2465,7 @@ Does this look good? Reply YES to save or NO to edit.`);
           <form onSubmit={handleAddProduct} className="space-y-6">
             {/* Basic Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-bold text-gradient border-b-2 border-primary/20 pb-3 flex items-center gap-2">
+              <h3 className="type-section-title text-gradient border-b-2 border-primary/20 pb-3 flex items-center gap-2">
                 <Package className="w-5 h-5 text-primary" />
                 Basic Information
               </h3>
@@ -2730,7 +2730,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 <div className="mt-6 p-4 border-2 border-green-500/30 rounded-xl bg-green-50/50 dark:bg-green-900/10 animate-in slide-in-from-bottom-4 duration-500">
                   <div className="flex items-center gap-2 mb-3">
                     <CheckCircle className="w-5 h-5 text-green-600" />
-                    <Label className="font-bold text-green-700 dark:text-green-400 text-base">Features (Auto-filled)</Label>
+                    <Label className="font-semibold text-green-700 dark:text-green-400 text-base">Features (Auto-filled)</Label>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {productForm.features.map((feature, index) => (
@@ -2751,7 +2751,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 <div className="mt-4 p-4 border-2 border-blue-500/30 rounded-xl bg-blue-50/50 dark:bg-blue-900/10 animate-in slide-in-from-bottom-4 duration-500 delay-100">
                   <div className="flex items-center gap-2 mb-3">
                     <Package className="w-5 h-5 text-blue-600" />
-                    <Label className="font-bold text-blue-700 dark:text-blue-400 text-base">Applications (Auto-filled)</Label>
+                    <Label className="font-semibold text-blue-700 dark:text-blue-400 text-base">Applications (Auto-filled)</Label>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {productForm.applications.map((app, index) => (
@@ -2771,7 +2771,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 <div className="mt-4 p-4 border-2 border-purple-500/30 rounded-xl bg-purple-50/50 dark:bg-purple-900/10 animate-in slide-in-from-bottom-4 duration-500 delay-200">
                   <div className="flex items-center gap-2 mb-3">
                     <Settings className="w-5 h-5 text-purple-600" />
-                    <Label className="font-bold text-purple-700 dark:text-purple-400 text-base">Product Specifications (Auto-filled)</Label>
+                    <Label className="font-semibold text-purple-700 dark:text-purple-400 text-base">Product Specifications (Auto-filled)</Label>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {Object.entries(productForm.specifications).map(([key, value]) => (
@@ -2816,7 +2816,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                 </div>
               </div>
               
-              <h3 className="text-2xl font-bold text-foreground mb-2">Product Submitted!</h3>
+              <h3 className="type-section-title text-foreground mb-2">Product Submitted!</h3>
               <p className="text-muted-foreground mb-6">Your product listing is under admin review. You will be notified once approved.</p>
               
               <Button 
@@ -2844,7 +2844,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                   <MessageSquare className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white">Auto Reply Manager</h3>
+                  <h3 className="font-semibold text-white">Auto Reply Manager</h3>
                   <p className="text-xs text-blue-100">Set up auto-responses</p>
                 </div>
               </div>
@@ -2926,7 +2926,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                   <Target className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white">Lead Scoring</h3>
+                  <h3 className="font-semibold text-white">Lead Scoring</h3>
                   <p className="text-xs text-green-100">Identify high-value leads</p>
                 </div>
               </div>
@@ -2985,7 +2985,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                   <ShoppingBag className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white">Order Automation</h3>
+                  <h3 className="font-semibold text-white">Order Automation</h3>
                   <p className="text-xs text-purple-100">Auto-process & fulfill orders</p>
                 </div>
               </div>
@@ -3044,7 +3044,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                   <BarChart3 className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white">Smart Inventory</h3>
+                  <h3 className="font-semibold text-white">Smart Inventory</h3>
                   <p className="text-xs text-amber-100">Real-time stock tracking</p>
                 </div>
               </div>

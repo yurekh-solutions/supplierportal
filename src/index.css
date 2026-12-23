@@ -280,6 +280,26 @@ All colors MUST be HSL.
   }
 }
 
+/* The login scale, reusable: page title, card title, stat number, helper line.
+   In @layer components so a page can still override one size with a utility. */
+@layer components {
+  .type-page-title {
+    @apply text-2xl font-semibold tracking-tight sm:text-[26px];
+  }
+
+  .type-section-title {
+    @apply text-base font-semibold tracking-tight sm:text-lg;
+  }
+
+  .type-stat {
+    @apply text-xl font-semibold tracking-tight;
+  }
+
+  .type-label {
+    @apply text-xs font-semibold tracking-wide;
+  }
+}
+
 /* Animations */
 .animate-float {
   animation: float 6s ease-in-out infinite;
@@ -840,4 +860,24 @@ font[style*="vertical-align: inherit"] {
 /* Ensure the widget container doesn't interfere */
 #google_translate_element > div {
   display: none !important;
+}
+
+/* ==========================================================================
+   PORTAL TYPE VOICE
+   The login screen is the reference for the whole seller section: semibold
+   headings with tight tracking, small medium labels, nothing heavier. Pages
+   written with bold or extrabold type read bulky next to it, so the weight is
+   capped here once instead of chasing it through every page. Kept outside
+   @layer on purpose so it wins over the font-bold utility itself.
+   ========================================================================== */
+.font-bold,
+.font-extrabold,
+.font-black {
+  font-weight: 600;
+}
+
+/* Login headings carry tracking-tight. Give it to any heading that does not
+   set its own spacing, without overriding an explicit tracking-* utility. */
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
 }

@@ -75,7 +75,7 @@ export default function ProductDetailModal({ product, open, onOpenChange, onEdit
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl glass-card border-2 border-white/30 rounded-2xl bg-white/70 dark:bg-black/40 backdrop-blur-3xl shadow-4xl max-h-[95vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-3xl font-bold text-foreground">{product.name}</DialogTitle>
+          <DialogTitle className="text-xl font-semibold tracking-tight text-foreground">{product.name}</DialogTitle>
           <DialogDescription className="flex gap-2 mt-2">
             <Badge className="bg-primary/20 text-primary border-0 text-sm px-3 py-1">{product.category}</Badge>
             <Badge className={product.status === 'active' ? 'bg-green-100 text-green-800 text-sm px-3 py-1' : product.status === 'inactive' ? 'bg-gray-100 text-gray-800 text-sm px-3 py-1' : 'bg-yellow-100 text-yellow-800 text-sm px-3 py-1'}>

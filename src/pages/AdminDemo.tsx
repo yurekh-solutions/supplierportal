@@ -94,7 +94,7 @@ const AdminDemo = () => {
     <div className="min-h-screen bg-gradient-subtle p-4 sm:p-8">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Admin Demo Panel</h1>
+          <h1 className="type-page-title text-foreground mb-2">Admin Demo Panel</h1>
           <p className="text-muted-foreground">Simulate admin approval/rejection for testing</p>
         </div>
 

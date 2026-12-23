@@ -186,7 +186,7 @@ export default function AutoReplyPage() {
                 <MessageSquare className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-foreground">Auto Reply Manager</h1>
+                <h1 className="type-section-title text-foreground">Auto Reply Manager</h1>
                 <p className="text-xs text-muted-foreground">Respond to buyer inquiries instantly 24/7</p>
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function AutoReplyPage() {
                     <s.icon className="w-3.5 h-3.5 text-white" />
                   </div>
                 </div>
-                <p className={`text-3xl font-bold bg-gradient-to-r ${s.color} bg-clip-text text-transparent`}>{s.value}</p>
+                <p className={`type-stat bg-gradient-to-r ${s.color} bg-clip-text text-transparent`}>{s.value}</p>
               </CardContent>
             </Card>
           ))}
@@ -237,7 +237,7 @@ export default function AutoReplyPage() {
                   <Bot className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-foreground text-base mb-1">How Auto-Reply Works</h3>
+                  <h3 className="font-semibold text-foreground text-base mb-1">How Auto-Reply Works</h3>
                   <p className="text-sm text-muted-foreground mb-4">When a buyer sends you a message on RitzYard, our system automatically matches it to your auto-reply rules and sends an instant response — even when you're offline.</p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                     {REPLY_TIPS.map((tip, i) => (

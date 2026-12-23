@@ -105,7 +105,7 @@ export default function SmartInventoryPage() {
     <Card className="mx-auto max-w-md border-white/60 bg-white/80 shadow-lg backdrop-blur-xl dark:bg-white/5">
       <CardContent className="space-y-4 p-8 text-center">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Boxes className="h-7 w-7" /></span>
-        <h1 className="text-xl font-bold">Sign in to see your stock</h1>
+        <h1 className="type-section-title">Sign in to see your stock</h1>
         <p className="text-sm text-muted-foreground">Keep your real stock numbers here so buyers see what you can actually send.</p>
         <Link to="/login"><Button className="bg-gradient-to-r from-[#c1482b] to-[#e05a38] text-white">Sign in</Button></Link>
       </CardContent>
@@ -130,8 +130,8 @@ export default function SmartInventoryPage() {
           <div className="p-5 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Inventory</p>
-                <h1 className="mt-1 text-3xl font-bold sm:text-4xl">My Stock</h1>
+                <p className="text-xs font-semibold text-primary">Inventory</p>
+                <h1 className="type-page-title mt-1">My Stock</h1>
                 <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Tell us how much stock you really have. We keep it ready for buyers.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -151,8 +151,8 @@ export default function SmartInventoryPage() {
                 { label: 'Stock over', value: outOfStock, icon: PackageOpen, tone: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30' },
                 { label: 'Kept for orders', value: keptAside, icon: Inbox, tone: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-500/10 dark:text-green-300 dark:border-green-500/30' },
               ].map(tile => <div key={tile.label} className={`rounded-2xl border p-4 ${tile.tone}`}>
-                <div className="flex items-center gap-2"><tile.icon className="h-4 w-4" /><p className="text-xs font-semibold uppercase tracking-wide">{tile.label}</p></div>
-                <p className="mt-2 text-2xl font-bold">{tile.value}</p>
+                <div className="flex items-center gap-2"><tile.icon className="h-4 w-4" /><p className="text-xs font-semibold">{tile.label}</p></div>
+                <p className="type-stat mt-2">{tile.value}</p>
               </div>)}
             </div>
             {needCount > 0 && <p className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
@@ -188,7 +188,7 @@ export default function SmartInventoryPage() {
             <CardContent className="space-y-4 p-5 sm:p-6">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#c1482b] to-[#e05a38] text-white shadow-md"><Boxes className="h-5 w-5" /></span>
-                <div><h2 className="text-lg font-bold sm:text-xl">Add stock for a product</h2>
+                <div><h2 className="type-section-title">Add stock for a product</h2>
                   <p className="text-sm text-muted-foreground">One entry per product. You can correct the number any time.</p></div>
               </div>
               {eligible.length > 0 ? <form onSubmit={saveOpening} className="space-y-4">
@@ -211,7 +211,7 @@ export default function SmartInventoryPage() {
           <section aria-labelledby="stock-heading" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <h2 id="stock-heading" className="text-xl font-semibold">Your stock ({rows.length})</h2>
+                <h2 id="stock-heading" className="type-section-title">Your stock ({rows.length})</h2>
                 {rows.length > 0 && <span className="text-sm text-muted-foreground">{visible.length} shown</span>}
               </div>
               <div className="relative w-full max-w-xs">
@@ -222,7 +222,7 @@ export default function SmartInventoryPage() {
             {rows.length === 0 ? <Card className="border-white/60 bg-white/70 shadow-sm backdrop-blur-xl dark:bg-white/5 dark:border-white/10">
               <CardContent className="p-10 text-center">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><PackageOpen className="h-7 w-7" /></span>
-                <h3 className="mt-4 text-lg font-bold">You have not added any stock yet</h3>
+                <h3 className="type-section-title mt-4">You have not added any stock yet</h3>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Use the box above to enter what you really have. Buyers are more likely to enquire when your stock is up to date.</p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   <Link to="/products"><Button variant="outline">See my products</Button></Link>
@@ -244,8 +244,8 @@ export default function SmartInventoryPage() {
                     { term: 'Kept for orders', value: `${row.stock.reservedQuantity} ${row.stock.unit}`, note: 'Ordered, not sent yet' },
                     { term: 'Ready to sell', value: `${row.stock.availableQuantity} ${row.stock.unit}`, note: 'Buyers can order this' },
                     { term: 'Warn below', value: `${row.stock.reorderPoint} ${row.stock.unit}`, note: 'You set this' },
-                  ].map(cell => <div className="rounded-xl border bg-muted/30 p-3" key={cell.term}><dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{cell.term}</dt>
-                    <dd className="mt-1 text-lg font-bold">{cell.value}</dd><p className="text-xs text-muted-foreground">{cell.note}</p></div>)}
+                  ].map(cell => <div className="rounded-xl border bg-muted/30 p-3" key={cell.term}><dt className="text-xs font-semibold text-muted-foreground">{cell.term}</dt>
+                    <dd className="mt-1 text-lg font-semibold tracking-tight">{cell.value}</dd><p className="text-xs text-muted-foreground">{cell.note}</p></div>)}
                 </dl>
                 {!row.reconciledAt && <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> Please count this stock yourself. When you update it below, tick "I have counted the stock myself". Until then no order can be made from it.
