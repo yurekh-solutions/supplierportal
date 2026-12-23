@@ -90,6 +90,6 @@
     { "source": "/:route(marketplace|login|forgot-password|reset-password|status|dashboard|products|orders|profile|intelligence|test|milo)", "destination": "/spa-shell" },
     { "source": "/chat/:inquiryId", "destination": "/spa-shell" },
     { "source": "/products/:route(inquiries|add)", "destination": "/spa-shell" },
-    { "source": "/automation/:route(auto-reply|lead-scoring|order-automation|smart-inventory|price-optimizer|analytics-hub)", "destination": "/spa-shell" }
+    { "source": "/automation/:route(auto-reply|lead-scoring|order-automation|smart-inventory|bulk-upload|price-optimizer|analytics-hub)", "destination": "/spa-shell" }
   ]
 }
