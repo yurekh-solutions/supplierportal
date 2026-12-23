@@ -1,19 +1,28 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Globe } from 'lucide-react';
 import { Button } from '@/pages/components/ui/button';
 import { applyTranslation } from '@/lib/translationUtils';
 
-const LanguageSwitcher = ({ dropUp = false }: { dropUp?: boolean }) => {
-  const { i18n, t } = useTranslation();
+// Windows and Android draw flag emoji as plain country codes, so a "🇺🇸 English" row showed
+// up as a box reading "US". Each language is spelled out instead, with its own code beside it.
+const languages = [
+  { code: 'en', name: 'English', native: 'English', short: 'EN' },
+  { code: 'hi', name: 'Hindi', native: 'हिन्दी', short: 'HI' },
+];
+
+interface Props {
+  /** Open upward, for controls sitting at the bottom of the screen. */
+  dropUp?: boolean;
+  /** Which edge the panel lines up with. The sidebar needs 'left' or it runs off screen. */
+  align?: 'left' | 'right';
+}
+
+const LanguageSwitcher = ({ dropUp = false, align = 'right' }: Props) => {
+  const { i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
-  const languages = [
-    { code: 'en', name: 'English', flag: '🇺🇸' },
-    { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' }
-  ];
-
-  const currentLang = languages.find(lang => lang.code === i18n.language);
+  const currentLang = languages.find(lang => lang.code === i18n.language) ?? languages[0];
 
   const handleLanguageChange = (languageCode: string) => {
     i18n.changeLanguage(languageCode);
@@ -25,36 +34,45 @@ const LanguageSwitcher = ({ dropUp = false }: { dropUp?: boolean }) => {
   return (
     <div className="relative">
       <Button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => setIsOpen(open => !open)}
         variant="outline"
-        className="border-2 border-primary/30 hover:border-primary/50 hover:bg-primary/5 flex items-center gap-2 rounded-xl transition-all"
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        className="gap-1.5 rounded-xl border-primary/25 px-2.5 text-primary hover:bg-primary/5"
       >
-        <Globe className="w-4 h-4" />
-        <span>{currentLang?.flag}</span>
-        <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+        <Globe className="h-4 w-4" />
+        <span className="text-xs font-semibold tracking-wide">{currentLang.short}</span>
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </Button>
 
-      {/* Dropdown Menu */}
       {isOpen && (
-        <div className={`absolute right-0 w-48 bg-white dark:bg-gray-900 border-2 border-primary/30 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 z-50 ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'}`}>
-          <div className="p-2">
-            {languages.map((lang) => (
-              <button
-                key={lang.code}
-                onClick={() => handleLanguageChange(lang.code)}
-                className={`w-full px-4 py-3 rounded-lg text-left transition-all duration-300 flex items-center gap-3 ${
-                  i18n.language === lang.code
-                    ? 'bg-primary/10 text-primary font-semibold border border-primary/30'
-                    : 'hover:bg-primary/5 text-foreground'
-                }`}
-              >
-                <span className="text-2xl">{lang.flag}</span>
-                <span>{lang.name}</span>
-                {i18n.language === lang.code && (
-                  <span className="ml-auto text-primary font-bold">✓</span>
-                )}
-              </button>
-            ))}
+        <div
+          role="menu"
+          className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} z-50 w-52 overflow-hidden rounded-2xl border border-white/60 bg-white shadow-lg dark:border-white/10 dark:bg-gray-900 ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'}`}
+        >
+          <div className="p-1.5">
+            {languages.map((lang) => {
+              const active = i18n.language === lang.code;
+              return (
+                <button
+                  key={lang.code}
+                  role="menuitem"
+                  onClick={() => handleLanguageChange(lang.code)}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                    active ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-primary/5'
+                  }`}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{lang.name}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{lang.native}</span>
+                  </span>
+                  <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary">
+                    {lang.short}
+                  </span>
+                  {active && <Check className="h-4 w-4 shrink-0 text-primary" />}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

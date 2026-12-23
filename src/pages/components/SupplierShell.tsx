@@ -130,7 +130,8 @@ const SidebarBody = ({ onNavigate, onRequestLogout }: SidebarBodyProps) => {
           </span>
         </div>
         <div className="mt-3 flex items-center gap-2">
-          <span className="shrink-0"><LanguageSwitcher dropUp /></span>
+          {/* Opens to the right: the button sits by the screen edge, so a right-aligned panel runs off it. */}
+          <span className="shrink-0"><LanguageSwitcher dropUp align="left" /></span>
           <Button
             variant="outline"
             onClick={onRequestLogout}
