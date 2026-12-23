@@ -201,7 +201,7 @@ export default function SmartInventoryPage() {
                 </div>
               </div>
               <div className="relative w-full max-w-xs">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input aria-label="Search inventory" placeholder="Search your product" className="h-10 pl-9" value={search}
                   onChange={e => { setSearch(e.target.value); setEditing(undefined); setHistoryFor(''); }} />
               </div>

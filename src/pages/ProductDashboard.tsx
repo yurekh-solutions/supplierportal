@@ -43,6 +43,37 @@ const INITIAL_CATEGORIES = [
   { value: 'electrical', label: 'Electrical Materials', icon: '⚡' },
 ];
 
+// Suppliers upload a sheet without photos, and a grid of empty boxes makes the catalogue
+// look broken. The site already ships a photo for the goods we sell, so an unphotographed
+// listing borrows the closest match and is clearly labelled as a reference image.
+const splitWords = (value: string) => value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  // "MS Angle" and "MS Angles" are the same goods, so both sides are compared singular.
+  // Two-letter material codes (ms, ss, gi) are left alone or they collapse into noise.
+  .map((word) => (word.length > 2 && word.endsWith('s') ? word.slice(0, -1) : word));
+// "block" is deliberately absent: a block board is a wood panel, and matching it to a
+// concrete block photo would show the supplier something plainly wrong.
+const LOOKUP_WORDS = new Set(['tmt', 'ms', 'ss', 'gi', 'gp', 'pipe', 'tube', 'sheet', 'plate', 'angle', 'flat', 'bar', 'round', 'square', 'wire', 'mesh', 'coil', 'plywood', 'door', 'cement', 'sand', 'brick', 'grating', 'rod', 'bucket', 'fitting']);
+const CATALOGUE_IMAGES = predefinedProducts
+  .filter((item) => typeof item.image === 'string' && item.image.trim().length > 0)
+  .map((item) => ({ words: new Set(splitWords(`${item.name} ${item.category}`)), category: item.category, image: item.image as string }));
+
+const findReferenceImage = (name: string, category: string) => {
+  const wanted = splitWords(name).filter((word) => LOOKUP_WORDS.has(word));
+  if (!wanted.length) return '';
+  let best = '';
+  let bestScore = 0;
+  CATALOGUE_IMAGES.forEach((entry) => {
+    const hits = wanted.filter((word) => entry.words.has(word)).length;
+    if (!hits) return;
+    const score = hits + (entry.category === category ? 0.5 : 0);
+    if (score > bestScore) {
+      bestScore = score;
+      best = entry.image;
+    }
+  });
+  return best;
+};
+
 interface Product {
   _id: string;
   name: string;
@@ -2074,16 +2105,19 @@ Does this look good? Reply YES to save or NO to edit.`);
               </div>
             </div>
 
-            <div className="mt-4 grid gap-3 lg:grid-cols-3">
+            <div className="mt-4 grid gap-3 lg:grid-cols-3 lg:items-end">
               {/* Search */}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search name or category"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-10 rounded-xl pl-9"
-                />
+              <div>
+                <Label className="type-label mb-1.5 block text-muted-foreground">Search</Label>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Search name or category"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="h-10 rounded-xl pl-9"
+                  />
+                </div>
               </div>
               {/* Status */}
               <div>
@@ -2152,24 +2186,33 @@ Does this look good? Reply YES to save or NO to edit.`);
                       const rawImage = product.image;
                       const hasImage = rawImage && typeof rawImage === 'string' && rawImage.trim().length > 0;
                       const displayImage = hasImage ? getFixedImageUrl(rawImage) : '';
+                      const referenceImage = displayImage ? '' : findReferenceImage(product.name, product.category);
+                      const shownImage = displayImage || referenceImage;
 
                       return (
                         <article
                           key={product._id}
                           className="group flex flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/80 shadow-sm transition-shadow hover:shadow-md dark:border-white/10 dark:bg-white/5"
                         >
-                          {/* Photo, or a quiet placeholder */}
+                          {/* Photo, a reference photo, or a quiet placeholder */}
                           <div className="relative h-44 w-full overflow-hidden bg-muted/30">
-                            {displayImage ? (
-                              <img
-                                src={displayImage}
-                                data-src={displayImage}
-                                alt={product.name}
-                                className="h-full w-full object-cover"
-                                crossOrigin="anonymous"
-                                data-retry="0"
-                                onError={(e) => handleImageErrorWithRetry(e)}
-                              />
+                            {shownImage ? (
+                              <>
+                                <img
+                                  src={shownImage}
+                                  data-src={shownImage}
+                                  alt={product.name}
+                                  className="h-full w-full object-cover"
+                                  crossOrigin="anonymous"
+                                  data-retry="0"
+                                  onError={(e) => handleImageErrorWithRetry(e)}
+                                />
+                                {!displayImage && (
+                                  <span className="absolute bottom-2 left-2 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white">
+                                    Reference image
+                                  </span>
+                                )}
+                              </>
                             ) : (
                               <div className="flex h-full w-full flex-col items-center justify-center bg-primary/5">
                                 <Package className="mb-1 h-8 w-8 text-primary/40" />
@@ -2343,7 +2386,7 @@ Does this look good? Reply YES to save or NO to edit.`);
                     required
                     className="h-12 border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm rounded-lg transition-all duration-300 pr-10"
                   />
-                  <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 </div>
                 <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1">
                   <Package className="w-3 h-3" />
